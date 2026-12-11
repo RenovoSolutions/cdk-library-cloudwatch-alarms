@@ -13,7 +13,18 @@ import {
   Match,
   Template,
 } from 'aws-cdk-lib/assertions';
+import { AnomalyMetricEntry, matchesAnomalyMetric } from './anomaly-test-helpers';
 import * as applicationloadbalancerAlarms from '../src/applicationloadbalancer';
+
+const anomalyMetricNames: Record<string, string> = {
+  [applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics.TARGET_RESPONSE_TIME_ANOMALY]: 'TargetResponseTime',
+  [applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics.REQUEST_COUNT_ANOMALY]: 'RequestCount',
+};
+
+function alarmMatchesMetric(properties: { MetricName?: string; Metrics?: AnomalyMetricEntry[] }, metricName: string): boolean {
+  const underlyingMetric = anomalyMetricNames[metricName] ?? metricName;
+  return properties.MetricName === underlyingMetric || matchesAnomalyMetric(properties, underlyingMetric);
+}
 
 class ApplicationLoadBalancerStack extends Stack {
 
@@ -141,8 +152,7 @@ test('stack should contain load balancer recommended alarms if recommended alarm
         ApplicationLoadBalancerRecommendedAlarmsMetrics
         [metricKey as keyof typeof applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics];
 
-      return (resourceProperties.MetricName === metricName ||
-        (resourceProperties.Metrics && resourceProperties.Metrics[1].MetricStat.Metric.MetricName === metricName));
+      return alarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toEqual(1);
@@ -162,6 +172,8 @@ test('alarms can be applied individually to load balancers using extended constr
   stack.loadBalancer.alarmHttpCode4xxCount();
   stack.loadBalancer.alarmHttpCode5xxCount();
   stack.loadBalancer.alarmHttpCodeTarget5xxCount();
+  stack.loadBalancer.alarmTargetResponseTimeAnomaly();
+  stack.loadBalancer.alarmRequestCountAnomaly();
 
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
@@ -180,8 +192,7 @@ test('alarms can be applied individually to load balancers using extended constr
         ApplicationLoadBalancerRecommendedAlarmsMetrics
         [metricKey as keyof typeof applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics];
 
-      return (resourceProperties.MetricName === metricName ||
-        (resourceProperties.Metrics && resourceProperties.Metrics[1].MetricStat.Metric.MetricName === metricName));
+      return alarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toBe(1);
@@ -234,8 +245,7 @@ test('when an resource is excluded from the aspect config it should not have ala
           ApplicationLoadBalancerRecommendedAlarmsMetrics
           [metricKey as keyof typeof applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics];
 
-        return resourceName.startsWith(albName) && (resourceProperties.MetricName === metricName ||
-          (resourceProperties.Metrics && resourceProperties.Metrics[1].MetricStat.Metric.MetricName === metricName));
+        return resourceName.startsWith(albName) && alarmMatchesMetric(resourceProperties, metricName);
       });
       if (albName === 'ALB1') {
         expect(alarms.length).toEqual(0);
@@ -554,4 +564,183 @@ test('AspectWithTreatMissingData', () => {
       TreatMissingData: 'notBreaching',
     }));
   });
+});
+
+const anomalyAlarmCases = [
+  {
+    metricName: 'TargetResponseTime',
+    metric: applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics.TARGET_RESPONSE_TIME_ANOMALY,
+    method: 'alarmTargetResponseTimeAnomaly',
+    config: 'configTargetResponseTimeAnomalyAlarm',
+    statistic: 'Average',
+    comparisonOperator: 'GreaterThanUpperThreshold',
+    evaluationPeriods: 3,
+    datapointsToAlarm: 2,
+  },
+  {
+    metricName: 'RequestCount',
+    metric: applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics.REQUEST_COUNT_ANOMALY,
+    method: 'alarmRequestCountAnomaly',
+    config: 'configRequestCountAnomalyAlarm',
+    statistic: 'Sum',
+    comparisonOperator: 'LessThanLowerOrGreaterThanUpperThreshold',
+    evaluationPeriods: 4,
+    datapointsToAlarm: 3,
+  },
+] as const;
+
+const testEnv = { account: '123456789012', region: 'us-east-1' };
+
+test.each(anomalyAlarmCases)('$metricName anomaly defaults monitor the load balancer with the correct statistic', ({
+  metricName, method, statistic, comparisonOperator, evaluationPeriods, datapointsToAlarm,
+}) => {
+  const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
+  const alarm = stack.loadBalancer[method]();
+  expect(alarm).toBeInstanceOf(cloudwatch.AnomalyDetectionAlarm);
+
+  const template = Template.fromStack(stack);
+  template.resourceCountIs('AWS::CloudWatch::Alarm', 1);
+  template.hasResourceProperties('AWS::CloudWatch::Alarm', {
+    AlarmName: Match.objectLike({ 'Fn::Join': Match.arrayWith([Match.arrayWith([` - ${metricName}Anomaly`])]) }),
+    ComparisonOperator: comparisonOperator,
+    EvaluationPeriods: evaluationPeriods,
+    DatapointsToAlarm: datapointsToAlarm,
+    TreatMissingData: 'missing',
+    AlarmActions: Match.absent(),
+    OKActions: Match.absent(),
+    InsufficientDataActions: Match.absent(),
+    Metrics: Match.arrayWith([
+      Match.objectLike({ Expression: 'ANOMALY_DETECTION_BAND(m0, 8)' }),
+      Match.objectLike({
+        MetricStat: {
+          Period: 300,
+          Stat: statistic,
+          Metric: {
+            Namespace: 'AWS/ApplicationELB',
+            MetricName: metricName,
+            Dimensions: [{ Name: 'LoadBalancer', Value: { 'Fn::GetAtt': [Match.stringLikeRegexp('^ALB'), 'LoadBalancerFullName'] } }],
+          },
+        },
+      }),
+    ]),
+  });
+});
+
+test.each(anomalyAlarmCases)('$metricName anomaly convenience method passes custom settings into the metric and alarm', ({
+  metricName, method, statistic,
+}) => {
+  const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
+  const topic = new sns.Topic(stack, 'Topic');
+  const action = new cloudwatch_actions.SnsAction(topic);
+  stack.loadBalancer[method]({
+    alarmName: 'CustomAnomalyAlarm',
+    alarmDescription: 'Custom anomaly description',
+    period: Duration.minutes(2),
+    stdDevs: 4,
+    evaluationPeriods: 5,
+    datapointsToAlarm: 2,
+    comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_LOWER_THRESHOLD,
+    treatMissingData: cloudwatch.TreatMissingData.IGNORE,
+    alarmAction: action,
+    okAction: action,
+    insufficientDataAction: action,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+    AlarmName: 'CustomAnomalyAlarm',
+    AlarmDescription: 'Custom anomaly description',
+    ComparisonOperator: 'LessThanLowerThreshold',
+    EvaluationPeriods: 5,
+    DatapointsToAlarm: 2,
+    TreatMissingData: 'ignore',
+    AlarmActions: [{ Ref: Match.stringLikeRegexp('^Topic') }],
+    OKActions: [{ Ref: Match.stringLikeRegexp('^Topic') }],
+    InsufficientDataActions: [{ Ref: Match.stringLikeRegexp('^Topic') }],
+    Metrics: Match.arrayWith([
+      Match.objectLike({ Expression: 'ANOMALY_DETECTION_BAND(m0, 4)' }),
+      Match.objectLike({
+        MetricStat: Match.objectLike({
+          Period: 120,
+          Stat: statistic,
+          Metric: Match.objectLike({ MetricName: metricName }),
+        }),
+      }),
+    ]),
+  });
+});
+
+test.each(anomalyAlarmCases)('$metricName anomaly configuration on the Aspect overrides bundle defaults', ({ metricName, config }) => {
+  const app = new App();
+  const stack = new ApplicationLoadBalancerStack(app, 'TestStack', { env: testEnv });
+  const defaultAction = new cloudwatch_actions.SnsAction(new sns.Topic(stack, 'DefaultTopic'));
+  const customAction = new cloudwatch_actions.SnsAction(new sns.Topic(stack, 'CustomTopic'));
+  Aspects.of(app).add(new applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsAspect({
+    defaultAlarmAction: defaultAction,
+    defaultOkAction: defaultAction,
+    defaultInsufficientDataAction: defaultAction,
+    treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+    [config]: {
+      alarmName: 'AspectAnomalyAlarm',
+      period: Duration.minutes(10),
+      stdDevs: 5,
+      evaluationPeriods: 6,
+      datapointsToAlarm: 4,
+      comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_LOWER_THRESHOLD,
+      treatMissingData: cloudwatch.TreatMissingData.IGNORE,
+      alarmAction: customAction,
+      okAction: customAction,
+      insufficientDataAction: customAction,
+    },
+  }));
+
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+    AlarmName: 'AspectAnomalyAlarm',
+    ComparisonOperator: 'LessThanLowerThreshold',
+    EvaluationPeriods: 6,
+    DatapointsToAlarm: 4,
+    TreatMissingData: 'ignore',
+    AlarmActions: [{ Ref: Match.stringLikeRegexp('^CustomTopic') }],
+    OKActions: [{ Ref: Match.stringLikeRegexp('^CustomTopic') }],
+    InsufficientDataActions: [{ Ref: Match.stringLikeRegexp('^CustomTopic') }],
+    Metrics: Match.arrayWith([
+      Match.objectLike({ Expression: 'ANOMALY_DETECTION_BAND(m0, 5)' }),
+      Match.objectLike({ MetricStat: Match.objectLike({ Period: 600, Metric: Match.objectLike({ MetricName: metricName }) }) }),
+    ]),
+  });
+});
+
+test.each(anomalyAlarmCases)('$metricName anomaly alarm can be excluded individually', ({ metricName, metric }) => {
+  const app = new App();
+  const stack = new ApplicationLoadBalancerStack(app, 'TestStack', { env: testEnv });
+  Aspects.of(app).add(new applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsAspect({ excludeAlarms: [metric] }));
+  const template = Template.fromStack(stack);
+  template.resourceCountIs('AWS::CloudWatch::Alarm', Object.keys(applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics).length - 1);
+  expect(Object.values(template.findResources('AWS::CloudWatch::Alarm'))
+    .filter(resource => matchesAnomalyMetric(resource.Properties, metricName))).toHaveLength(0);
+});
+
+test.each(anomalyAlarmCases)('$metricName anomaly alarm inherits default actions and missing-data settings', ({ metricName }) => {
+  const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
+  const action = new cloudwatch_actions.SnsAction(new sns.Topic(stack, 'DefaultTopic'));
+  stack.loadBalancer.applyRecommendedAlarms({
+    defaultAlarmAction: action,
+    defaultOkAction: action,
+    defaultInsufficientDataAction: action,
+    treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
+  });
+
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+    TreatMissingData: 'notBreaching',
+    AlarmActions: [{ Ref: Match.stringLikeRegexp('^DefaultTopic') }],
+    OKActions: [{ Ref: Match.stringLikeRegexp('^DefaultTopic') }],
+    InsufficientDataActions: [{ Ref: Match.stringLikeRegexp('^DefaultTopic') }],
+    Metrics: Match.arrayWith([
+      Match.objectLike({ MetricStat: Match.objectLike({ Metric: Match.objectLike({ MetricName: metricName }) }) }),
+    ]),
+  });
+});
+
+test.each(anomalyAlarmCases)('$metricName anomaly alarm rejects evaluation windows longer than a day', ({ method }) => {
+  const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
+  expect(() => stack.loadBalancer[method]({ period: Duration.hours(12), evaluationPeriods: 3 })).toThrow('exceeds one day');
 });
