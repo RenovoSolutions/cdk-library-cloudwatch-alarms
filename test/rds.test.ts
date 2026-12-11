@@ -15,7 +15,18 @@ import {
   Match,
   Template,
 } from 'aws-cdk-lib/assertions';
+import { matchesAnomalyMetric } from './anomaly-test-helpers';
 import * as rdsAlarms from '../src/rds';
+
+const latencyAnomalyMetricNames: Record<string, string> = {
+  [rdsAlarms.RdsRecommendedAlarmsMetrics.INSTANCE_READ_LATENCY_ANOMALY]: 'ReadLatency',
+  [rdsAlarms.RdsRecommendedAlarmsMetrics.INSTANCE_WRITE_LATENCY_ANOMALY]: 'WriteLatency',
+};
+
+function instanceAlarmMatchesMetric(properties: { MetricName?: string; Metrics?: AnomalyMetricEntry[] }, metricName: string): boolean {
+  const anomalyMetric = latencyAnomalyMetricNames[metricName];
+  return anomalyMetric ? matchesAnomalyMetric(properties, anomalyMetric) : properties.MetricName === metricName;
+}
 
 /**
  * Shape of an entry in the synthesized `AWS::CloudWatch::Alarm` `Metrics` array
@@ -781,7 +792,7 @@ test('stack should contain cluster recommended alarms if cluster recommended ala
       const resourceProperties = resource.Properties;
       const metricName = rdsAlarms.RdsRecommendedAlarmsMetrics[metricKey as keyof typeof rdsAlarms.RdsRecommendedAlarmsMetrics];
 
-      return resourceProperties.MetricName === metricName;
+      return instanceAlarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toEqual(numOfInstances);
@@ -846,7 +857,7 @@ test('stack should contain cluster recommended alarms for the specific engine if
       const resourceProperties = resource.Properties;
       const metricName = rdsAlarms.RdsRecommendedAlarmsMetrics[metricKey as keyof typeof rdsAlarms.RdsRecommendedAlarmsMetrics];
 
-      return resourceProperties.MetricName === metricName;
+      return instanceAlarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toEqual(numOfInstances);
@@ -906,7 +917,7 @@ test('stack should contain instance recommended alarms if instance recommended a
       const resourceProperties = resource.Properties;
       const metricName = rdsAlarms.RdsRecommendedAlarmsMetrics[metricKey as keyof typeof rdsAlarms.RdsRecommendedAlarmsMetrics];
 
-      return resourceProperties.MetricName === metricName;
+      return instanceAlarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toEqual(numOfInstances);
@@ -1056,6 +1067,8 @@ test('alarms can be applied individually to instances using extended construct',
   stack.databaseInstance.alarmDbLoad({ threshold: 4 });
   stack.databaseInstance.alarmReadLatency({ threshold: 20 });
   stack.databaseInstance.alarmWriteLatency({ threshold: 20 });
+  stack.databaseInstance.alarmReadLatencyAnomaly();
+  stack.databaseInstance.alarmWriteLatencyAnomaly();
 
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
@@ -1071,7 +1084,7 @@ test('alarms can be applied individually to instances using extended construct',
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith(stack.databaseInstance.instanceIdentifier) && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith(stack.databaseInstance.instanceIdentifier) && instanceAlarmMatchesMetric(resourceProperties, metricName);
     });
 
     expect(alarms.length).toBe(1);
@@ -1314,7 +1327,7 @@ test('when an instance is excluded from the aspect config it should not have ala
         const resourceProperties = resource.Properties;
         const metricName = rdsAlarms.RdsRecommendedAlarmsMetrics[metricKey as keyof typeof rdsAlarms.RdsRecommendedAlarmsMetrics];
 
-        return resourceName.startsWith(instanceName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(instanceName) && instanceAlarmMatchesMetric(resourceProperties, metricName);
       });
       if (instanceName === 'MySQLInstance1') {
         expect(alarms.length).toEqual(0);
@@ -1686,7 +1699,7 @@ test('optional alarm configurations can be overwritten', () => {
   expect(template).toMatchSnapshot();
 
   Object.values(rdsAlarms.RdsRecommendedAlarmsMetrics)
-    .filter(metricName => metricName !== rdsAlarms.RdsRecommendedAlarmsMetrics.AURORA_VOLUME_BYTES_USED)
+    .filter(metricName => metricName !== rdsAlarms.RdsRecommendedAlarmsMetrics.AURORA_VOLUME_BYTES_USED && !latencyAnomalyMetricNames[metricName])
     .forEach(metricName => {
       template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
         MetricName: metricName,

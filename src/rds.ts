@@ -7,6 +7,11 @@ import {
 import { IConstruct, Construct } from 'constructs';
 import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
 
+const DEFAULT_LATENCY_ANOMALY_PERIOD = Duration.minutes(5);
+const DEFAULT_LATENCY_ANOMALY_STD_DEVS = 8;
+const DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS = 3;
+const DEFAULT_LATENCY_ANOMALY_DATAPOINTS = 2;
+
 /**
  * The recommended metrics for RDS alarms.
  */
@@ -39,6 +44,14 @@ export enum RdsRecommendedAlarmsMetrics {
    * The average amount of time taken per disk write I/O operation.
    */
   INSTANCE_WRITE_LATENCY = 'WriteLatency',
+  /**
+   * Anomaly detection on disk read latency.
+   */
+  INSTANCE_READ_LATENCY_ANOMALY = 'ReadLatencyAnomaly',
+  /**
+   * Anomaly detection on disk write latency.
+   */
+  INSTANCE_WRITE_LATENCY_ANOMALY = 'WriteLatencyAnomaly',
   /**
    * The average active sessions (AAS) for the DB instance which shows how many sessions are concurrently active on the database.
    */
@@ -772,6 +785,152 @@ export class RdsInstanceWriteLatencyAlarm extends cloudwatch.Alarm {
 }
 
 /**
+ * Shared configuration for RDS disk-latency anomaly alarms.
+ */
+export interface RdsLatencyAnomalyAlarmBaseConfig extends AlarmBaseProps {
+  /**
+   * The metric period. Five minutes smooths short fluctuations in I/O latency.
+   * CloudWatch anomaly alarms require at least one minute.
+   * @default Duration.minutes(5)
+   */
+  readonly period?: Duration;
+  /**
+   * The width of the anomaly band in standard deviations, following the library's latency alarms.
+   * @default 8
+   */
+  readonly stdDevs?: number;
+  /**
+   * The number of periods evaluated, following the library's latency-anomaly evaluation pattern.
+   * @default 3
+   */
+  readonly evaluationPeriods?: number;
+  /**
+   * The number of breaching periods required, allowing one transient period within the evaluation window.
+   * @default 2
+   */
+  readonly datapointsToAlarm?: number;
+  /**
+   * The anomaly-band comparison operator.
+   * @default cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD
+   */
+  readonly comparisonOperator?: AnomalyComparisonOperator;
+  /**
+   * The alarm name.
+   * @default - Instance identifier followed by the metric name and Anomaly.
+   */
+  readonly alarmName?: string;
+  /**
+   * The alarm description.
+   * @default - Describes the metric's deviation from its historical baseline.
+   */
+  readonly alarmDescription?: string;
+}
+
+/** Configuration for the RDS disk read-latency anomaly alarm. */
+export interface RdsReadLatencyAnomalyAlarmConfig extends RdsLatencyAnomalyAlarmBaseConfig {}
+
+/**
+ * Properties for the RDS disk read-latency anomaly alarm.
+ * If both are supplied, `instanceIdentifier` takes precedence over `databaseInstance`.
+ */
+export interface RdsInstanceReadLatencyAnomalyAlarmProps extends RdsInstanceAlarmProps, RdsReadLatencyAnomalyAlarmConfig {}
+
+/**
+ * Detects unusually high disk read latency relative to an RDS instance's baseline.
+ *
+ * Uses `Average` over the reported `ReadLatency` samples in seconds to detect baseline
+ * drift. The existing static latency alarm remains available for an absolute limit.
+ * AWS's recommended threshold depends on the workload; the anomaly variant learns
+ * its baseline instead of selecting a fixed threshold.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Best_Practice_Recommended_Alarms_AWS_Services.html#RDS
+ * @see https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-metrics.html
+ */
+export class RdsInstanceReadLatencyAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: RdsInstanceReadLatencyAnomalyAlarmProps) {
+    const instanceIdentifier = props.instanceIdentifier ?? props.databaseInstance?.instanceIdentifier;
+    validateInstanceIdentifier(props);
+    const alarmName = props.alarmName ?? `${instanceIdentifier} - ${RdsRecommendedAlarmsMetrics.INSTANCE_READ_LATENCY_ANOMALY}`;
+    const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
+
+    super(scope, id, {
+      alarmName,
+      metric: new cloudwatch.Metric({
+        namespace: 'AWS/RDS',
+        metricName: RdsRecommendedAlarmsMetrics.INSTANCE_READ_LATENCY,
+        dimensionsMap: { DBInstanceIdentifier: instanceIdentifier! },
+        statistic: 'Average',
+        period,
+      }),
+      stdDevs: props.stdDevs ?? DEFAULT_LATENCY_ANOMALY_STD_DEVS,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
+      alarmDescription: props.alarmDescription ?? 'Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.',
+    });
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
+/** Configuration for the RDS disk write-latency anomaly alarm. */
+export interface RdsWriteLatencyAnomalyAlarmConfig extends RdsLatencyAnomalyAlarmBaseConfig {}
+
+/**
+ * Properties for the RDS disk write-latency anomaly alarm.
+ * If both are supplied, `instanceIdentifier` takes precedence over `databaseInstance`.
+ */
+export interface RdsInstanceWriteLatencyAnomalyAlarmProps extends RdsInstanceAlarmProps, RdsWriteLatencyAnomalyAlarmConfig {}
+
+/**
+ * Detects unusually high disk write latency relative to an RDS instance's baseline.
+ *
+ * Uses `Average` over the reported `WriteLatency` samples in seconds to detect baseline
+ * drift. The existing static latency alarm remains available for an absolute limit.
+ * AWS's recommended threshold depends on the workload; the anomaly variant learns
+ * its baseline instead of selecting a fixed threshold.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Best_Practice_Recommended_Alarms_AWS_Services.html#RDS
+ * @see https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-metrics.html
+ */
+export class RdsInstanceWriteLatencyAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: RdsInstanceWriteLatencyAnomalyAlarmProps) {
+    const instanceIdentifier = props.instanceIdentifier ?? props.databaseInstance?.instanceIdentifier;
+    validateInstanceIdentifier(props);
+    const alarmName = props.alarmName ?? `${instanceIdentifier} - ${RdsRecommendedAlarmsMetrics.INSTANCE_WRITE_LATENCY_ANOMALY}`;
+    const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
+
+    super(scope, id, {
+      alarmName,
+      metric: new cloudwatch.Metric({
+        namespace: 'AWS/RDS',
+        metricName: RdsRecommendedAlarmsMetrics.INSTANCE_WRITE_LATENCY,
+        dimensionsMap: { DBInstanceIdentifier: instanceIdentifier! },
+        statistic: 'Average',
+        period,
+      }),
+      stdDevs: props.stdDevs ?? DEFAULT_LATENCY_ANOMALY_STD_DEVS,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
+      alarmDescription: props.alarmDescription ?? 'Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.',
+    });
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
+/**
  * Configuration for the DbLoad alarm.
  */
 export interface RdsDbLoadAlarmConfig extends RdsAlarmBaseConfig {
@@ -1465,6 +1624,16 @@ export interface RdsInstanceRecommendedAlarmsConfig extends RdsRecommendedAlarms
    */
   readonly configWriteLatencyAlarm: RdsWriteLatencyAlarmConfig;
   /**
+   * The read-latency anomaly configuration. Per-alarm actions and missing-data treatment
+   * override the bundle defaults. Included unless excluded with `excludeAlarms`.
+   */
+  readonly configReadLatencyAnomalyAlarm?: RdsReadLatencyAnomalyAlarmConfig;
+  /**
+   * The write-latency anomaly configuration. Per-alarm actions and missing-data treatment
+   * override the bundle defaults. Included unless excluded with `excludeAlarms`.
+   */
+  readonly configWriteLatencyAnomalyAlarm?: RdsWriteLatencyAnomalyAlarmConfig;
+  /**
    * The configuration for the DbLoad alarm.
    */
   readonly configDbLoadAlarm: RdsDbLoadAlarmConfig;
@@ -1544,6 +1713,14 @@ export class RdsInstanceRecommendedAlarms extends Construct {
    * The WriteLatency alarm for the database instance.
    */
   public readonly alarmWriteLatency?: RdsInstanceWriteLatencyAlarm;
+  /**
+   * The read-latency anomaly alarm, if enabled.
+   */
+  public readonly alarmReadLatencyAnomaly?: RdsInstanceReadLatencyAnomalyAlarm;
+  /**
+   * The write-latency anomaly alarm, if enabled.
+   */
+  public readonly alarmWriteLatencyAnomaly?: RdsInstanceWriteLatencyAnomalyAlarm;
 
   /**
    * The DbLoad alarm for the database instance.
@@ -1697,6 +1874,42 @@ export class RdsInstanceRecommendedAlarms extends Construct {
 
       if (props.defaultInsufficientDataAction && !props.configWriteLatencyAlarm.insufficientDataAction) {
         this.alarmWriteLatency.addInsufficientDataAction(props.defaultInsufficientDataAction);
+      }
+    }
+
+    if (!props.excludeAlarms?.includes(RdsRecommendedAlarmsMetrics.INSTANCE_READ_LATENCY_ANOMALY)) {
+      this.alarmReadLatencyAnomaly = new RdsInstanceReadLatencyAnomalyAlarm(this, 'InstanceReadLatencyAnomalyAlarm', {
+        instanceIdentifier: props.instanceIdentifier,
+        databaseInstance: props.databaseInstance,
+        treatMissingData: props.treatMissingData,
+        ...props.configReadLatencyAnomalyAlarm,
+      });
+      if (props.defaultAlarmAction && !props.configReadLatencyAnomalyAlarm?.alarmAction) {
+        this.alarmReadLatencyAnomaly.addAlarmAction(props.defaultAlarmAction);
+      }
+      if (props.defaultOkAction && !props.configReadLatencyAnomalyAlarm?.okAction) {
+        this.alarmReadLatencyAnomaly.addOkAction(props.defaultOkAction);
+      }
+      if (props.defaultInsufficientDataAction && !props.configReadLatencyAnomalyAlarm?.insufficientDataAction) {
+        this.alarmReadLatencyAnomaly.addInsufficientDataAction(props.defaultInsufficientDataAction);
+      }
+    }
+
+    if (!props.excludeAlarms?.includes(RdsRecommendedAlarmsMetrics.INSTANCE_WRITE_LATENCY_ANOMALY)) {
+      this.alarmWriteLatencyAnomaly = new RdsInstanceWriteLatencyAnomalyAlarm(this, 'InstanceWriteLatencyAnomalyAlarm', {
+        instanceIdentifier: props.instanceIdentifier,
+        databaseInstance: props.databaseInstance,
+        treatMissingData: props.treatMissingData,
+        ...props.configWriteLatencyAnomalyAlarm,
+      });
+      if (props.defaultAlarmAction && !props.configWriteLatencyAnomalyAlarm?.alarmAction) {
+        this.alarmWriteLatencyAnomaly.addAlarmAction(props.defaultAlarmAction);
+      }
+      if (props.defaultOkAction && !props.configWriteLatencyAnomalyAlarm?.okAction) {
+        this.alarmWriteLatencyAnomaly.addOkAction(props.defaultOkAction);
+      }
+      if (props.defaultInsufficientDataAction && !props.configWriteLatencyAnomalyAlarm?.insufficientDataAction) {
+        this.alarmWriteLatencyAnomaly.addInsufficientDataAction(props.defaultInsufficientDataAction);
       }
     }
 
@@ -1924,6 +2137,26 @@ export class DatabaseInstance extends rds.DatabaseInstance {
    */
   public alarmWriteLatency(props: RdsWriteLatencyAlarmConfig): RdsInstanceWriteLatencyAlarm {
     return new RdsInstanceWriteLatencyAlarm(this, 'InstanceWriteLatencyAlarm', {
+      databaseInstance: this,
+      ...props,
+    });
+  }
+
+  /**
+   * Creates the disk read-latency anomaly alarm.
+   */
+  public alarmReadLatencyAnomaly(props?: RdsReadLatencyAnomalyAlarmConfig): RdsInstanceReadLatencyAnomalyAlarm {
+    return new RdsInstanceReadLatencyAnomalyAlarm(this, 'InstanceReadLatencyAnomalyAlarm', {
+      databaseInstance: this,
+      ...props,
+    });
+  }
+
+  /**
+   * Creates the disk write-latency anomaly alarm.
+   */
+  public alarmWriteLatencyAnomaly(props?: RdsWriteLatencyAnomalyAlarmConfig): RdsInstanceWriteLatencyAnomalyAlarm {
+    return new RdsInstanceWriteLatencyAnomalyAlarm(this, 'InstanceWriteLatencyAnomalyAlarm', {
       databaseInstance: this,
       ...props,
     });

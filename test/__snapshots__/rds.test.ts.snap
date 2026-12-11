@@ -941,6 +941,56 @@ exports[`DatabaseClusterSnapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmDD182769": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmC076CA18": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -971,6 +1021,56 @@ exports[`DatabaseClusterSnapshot 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm4E5E0E8E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -1213,6 +1313,56 @@ exports[`DatabaseClusterSnapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm90231D31": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm52B496B6": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -1243,6 +1393,56 @@ exports[`DatabaseClusterSnapshot 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm545DCE4B": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -2427,6 +2627,71 @@ exports[`DatabaseClusterSnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmD7C58A8D": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmAA5A3D09": {
       "Properties": {
         "AlarmActions": [
@@ -2472,6 +2737,71 @@ exports[`DatabaseClusterSnapshotDefaultActionsInUse 1`] = `
         ],
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarmC356019B": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -2819,6 +3149,71 @@ exports[`DatabaseClusterSnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm7C9D42B7": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm807A7000": {
       "Properties": {
         "AlarmActions": [
@@ -2864,6 +3259,71 @@ exports[`DatabaseClusterSnapshotDefaultActionsInUse 1`] = `
         ],
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "rdsClusterAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarmBE31E11C": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -3671,6 +4131,56 @@ exports[`DatabaseClusterSnapshotWithExclusion 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmDD182769": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmC076CA18": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -3701,6 +4211,56 @@ exports[`DatabaseClusterSnapshotWithExclusion 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm4E5E0E8E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -3909,6 +4469,56 @@ exports[`DatabaseClusterSnapshotWithExclusion 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm90231D31": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm52B496B6": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -3939,6 +4549,56 @@ exports[`DatabaseClusterSnapshotWithExclusion 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm545DCE4B": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -4756,6 +5416,56 @@ exports[`DatabaseInstanceSnapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceReadLatencyAnomalyAlarmF3040159": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAlarmBEB66DF5": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -4786,6 +5496,56 @@ exports[`DatabaseInstanceSnapshot 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAnomalyAlarm8B6C6F9C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -5713,6 +6473,56 @@ exports[`DatabaseInstanceSnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "rdsDatabaseInstanceAlarms1InstanceReadLatencyAnomalyAlarmDD4586EB": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance1C9205ABC",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance1C9205ABC",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "rdsDatabaseInstanceAlarms1InstanceWriteLatencyAlarm229E77E9": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -5743,6 +6553,56 @@ exports[`DatabaseInstanceSnapshotDefaultActionsInUse 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "rdsDatabaseInstanceAlarms1InstanceWriteLatencyAnomalyAlarmD8CB8F72": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance1C9205ABC",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance1C9205ABC",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -6090,6 +6950,71 @@ exports[`DatabaseInstanceSnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "rdsDatabaseInstanceAlarms2InstanceReadLatencyAnomalyAlarm9CDE788A": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance2EF90FDEA",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance2EF90FDEA",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "rdsDatabaseInstanceAlarms2InstanceWriteLatencyAlarm70D37FC4": {
       "Properties": {
         "AlarmActions": [
@@ -6135,6 +7060,71 @@ exports[`DatabaseInstanceSnapshotDefaultActionsInUse 1`] = `
         ],
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "rdsDatabaseInstanceAlarms2InstanceWriteLatencyAnomalyAlarm17D8D596": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance2EF90FDEA",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance2EF90FDEA",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -6823,6 +7813,56 @@ exports[`DatabaseInstanceSnapshotWithExclusion 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceReadLatencyAnomalyAlarmF3040159": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAlarmBEB66DF5": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -6853,6 +7893,56 @@ exports[`DatabaseInstanceSnapshotWithExclusion 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAnomalyAlarm8B6C6F9C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -7912,6 +9002,56 @@ exports[`SnapshotForDatabaseClusterConstruct 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmE0237ECB": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmEF7CE4B2": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -7942,6 +9082,56 @@ exports[`SnapshotForDatabaseClusterConstruct 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm2D4DD36E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -8184,6 +9374,56 @@ exports[`SnapshotForDatabaseClusterConstruct 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm00F416E7": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarmB9566F14": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -8214,6 +9454,56 @@ exports[`SnapshotForDatabaseClusterConstruct 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm1325FDF5": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -9031,6 +10321,56 @@ exports[`SnapshotForDatabaseInstanceConstruct 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsInstanceReadLatencyAnomalyAlarm7306BD7A": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstanceRdsInstanceRecommendedAlarmsInstanceWriteLatencyAlarm4E9675ED": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -9061,6 +10401,56 @@ exports[`SnapshotForDatabaseInstanceConstruct 1`] = `
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsInstanceWriteLatencyAnomalyAlarmCB6100BD": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -10531,6 +11921,56 @@ exports[`alarms can be applied individually to instances using extended construc
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstanceInstanceReadLatencyAnomalyAlarmC37F0811": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstanceInstanceWriteLatencyAlarm365C1674": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -10561,6 +12001,56 @@ exports[`alarms can be applied individually to instances using extended construc
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstanceInstanceWriteLatencyAnomalyAlarm2EA5AA0E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -11772,6 +13262,71 @@ exports[`default alarm actions are overridden when individual alarm actions are 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "rdsClusterAlarmsInstanceReadLatencyAnomalyAlarm74C5D5EE": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "rdsClusterAlarmsInstanceWriteLatencyAlarmECF4F2D8": {
       "Properties": {
         "AlarmActions": [
@@ -11826,6 +13381,71 @@ exports[`default alarm actions are overridden when individual alarm actions are 
         ],
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "rdsClusterAlarmsInstanceWriteLatencyAnomalyAlarm2BF0063C": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -12717,6 +14337,56 @@ exports[`optional alarm configurations can be overwritten 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmDD182769": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmC076CA18": {
       "Properties": {
         "AlarmActions": [
@@ -12753,6 +14423,56 @@ exports[`optional alarm configurations can be overwritten 1`] = `
         "Period": 300,
         "Threshold": 20,
         "TreatMissingData": "ignore",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm4E5E0E8E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -13029,6 +14749,56 @@ exports[`optional alarm configurations can be overwritten 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm90231D31": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance125A3C1D4",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance125A3C1D4",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm52B496B6": {
       "Properties": {
         "AlarmActions": [
@@ -13065,6 +14835,56 @@ exports[`optional alarm configurations can be overwritten 1`] = `
         "Period": 300,
         "Threshold": 20,
         "TreatMissingData": "ignore",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm545DCE4B": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance125A3C1D4",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance125A3C1D4",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -13932,6 +15752,56 @@ exports[`stack should contain cluster recommended alarms for the specific engine
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarm69D0AC7E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraPostgresClusterwriterinstanceCF5A69FE",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraPostgresClusterwriterinstanceCF5A69FE",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmA874C6F2": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -13962,6 +15832,56 @@ exports[`stack should contain cluster recommended alarms for the specific engine
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm7E8C3028": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraPostgresClusterwriterinstanceCF5A69FE",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraPostgresClusterwriterinstanceCF5A69FE",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -14204,6 +16124,56 @@ exports[`stack should contain cluster recommended alarms for the specific engine
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm507E1D4C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraPostgresClusterreaderinstanceFA3B880A",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraPostgresClusterreaderinstanceFA3B880A",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm79F919B3": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -14234,6 +16204,56 @@ exports[`stack should contain cluster recommended alarms for the specific engine
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraPostgresClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarmD902B715": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraPostgresClusterreaderinstanceFA3B880A",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraPostgresClusterreaderinstanceFA3B880A",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -15170,6 +17190,56 @@ exports[`stack should contain cluster recommended alarms if cluster recommended 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarmDD182769": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarmC076CA18": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -15200,6 +17270,56 @@ exports[`stack should contain cluster recommended alarms if cluster recommended 
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm4E5E0E8E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterwriterinstance657481ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -15442,6 +17562,56 @@ exports[`stack should contain cluster recommended alarms if cluster recommended 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm90231D31": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm52B496B6": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -15472,6 +17642,56 @@ exports[`stack should contain cluster recommended alarms if cluster recommended 
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLClusterRdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm545DCE4B": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLClusterreaderinstance01C5FF86",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -16289,6 +18509,56 @@ exports[`stack should contain instance recommended alarms if instance recommende
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceReadLatencyAnomalyAlarmF3040159": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAlarmBEB66DF5": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -16319,6 +18589,56 @@ exports[`stack should contain instance recommended alarms if instance recommende
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstanceRdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAnomalyAlarm8B6C6F9C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance216DD474",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance216DD474",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -17321,6 +19641,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceReadLatencyAnomalyAlarm046791F6": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2writerinstanceCC537EE5",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2writerinstanceCC537EE5",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAlarm2DFE6CA1": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -17351,6 +19721,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect0InstanceWriteLatencyAnomalyAlarm20DDEC07": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2writerinstanceCC537EE5",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2writerinstanceCC537EE5",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -17593,6 +20013,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceReadLatencyAnomalyAlarm1F26FC5B": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2readerinstance1260F0C9F",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2readerinstance1260F0C9F",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAlarm0AB72FA6": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -17623,6 +20093,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect1InstanceWriteLatencyAnomalyAlarm5B45F5AC": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2readerinstance1260F0C9F",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2readerinstance1260F0C9F",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -17865,6 +20385,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect2InstanceReadLatencyAnomalyAlarmC4033758": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2readerinstance2062E00ED",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2readerinstance2062E00ED",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect2InstanceWriteLatencyAlarm9BA37784": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -17895,6 +20465,56 @@ exports[`when a cluster is excluded from the aspect config it should not have al
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "AuroraMySQLCluster2RdsAuroraRecommendedAlarmsFromAspectRdsInstanceRecommendedAlarmsFromAspect2InstanceWriteLatencyAnomalyAlarmE7F7EBF7": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "AuroraMySQLCluster2readerinstance2062E00ED",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "AuroraMySQLCluster2readerinstance2062E00ED",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -18827,6 +21447,56 @@ exports[`when an instance is excluded from the aspect config it should not have 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "MySQLInstance2RdsInstanceRecommendedAlarmsFromAspectInstanceReadLatencyAnomalyAlarm9F7B87A6": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance2EF90FDEA",
+              },
+              " - ReadLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance2EF90FDEA",
+                    },
+                  },
+                ],
+                "MetricName": "ReadLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "MySQLInstance2RdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAlarm5B80649F": {
       "Properties": {
         "AlarmDescription": "This alarm helps to monitor high write latency. Although database disks typically have low read/write latency, they may experience problems that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.",
@@ -18857,6 +21527,56 @@ exports[`when an instance is excluded from the aspect config it should not have 
         "Namespace": "AWS/RDS",
         "Period": 60,
         "Threshold": 20,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "MySQLInstance2RdsInstanceRecommendedAlarmsFromAspectInstanceWriteLatencyAnomalyAlarm19A76DB8": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "MySQLInstance2EF90FDEA",
+              },
+              " - WriteLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 8)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DBInstanceIdentifier",
+                    "Value": {
+                      "Ref": "MySQLInstance2EF90FDEA",
+                    },
+                  },
+                ],
+                "MetricName": "WriteLatency",
+                "Namespace": "AWS/RDS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
