@@ -103,7 +103,7 @@ test.each(allAlarms)('%p rejects evaluation windows longer than one day', Alarm 
   const scope = stack();
   expect(() => new Alarm(scope, 'Alarm', {
     scheduleGroup: new scheduler.ScheduleGroup(scope, 'Group'), period: Duration.days(2), evaluationPeriods: 500,
-  })).toThrow('exceeds one day');
+  })).toThrow('maximum evaluation window');
 });
 
 test('bundle defaults and individual overrides have the same precedence as other services', () => {
