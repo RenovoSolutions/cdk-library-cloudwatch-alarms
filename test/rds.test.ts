@@ -343,7 +343,7 @@ test('ReplicaLagUnavailable validates the instance identifier and evaluation win
     .toThrow('Either instanceIdentifier or databaseInstance must be specified.');
   expect(() => new rdsAlarms.RdsReadReplicaLagUnavailableAlarm(stack, 'LongWindow', {
     instanceIdentifier: 'reader', period: Duration.days(2),
-  })).toThrow('maximum evaluation window');
+  })).toThrow('exceeds one day');
 });
 
 test('ReplicaLagAnomaly alarm honors explicit evaluationPeriods, datapointsToAlarm, and stdDevs overrides', () => {

@@ -69,13 +69,9 @@ three breaching periods; request
 volume requires three of four. Periods, timing, band width, comparison operators,
 missing-data treatment, and actions are configurable. Per-alarm actions and
 missing-data settings override the bundle defaults. These metrics have no static
-alarm counterpart in this library. The default breaching count is one fewer than
-`evaluationPeriods`, with a minimum of one; explicit counts cannot exceed the
-window. If `evaluationPeriods` is a CloudFormation parameter, supply a breaching
-count explicitly or omit it to require all periods. Concrete counts must be
-positive integers. Evaluation windows can span one day for periods below an hour
-and seven days for longer periods. Periods must be whole minutes and at least one
-minute. Bundles and Aspects prefix custom names with the load balancer name to
+alarm counterpart in this library. Breaching counts default independently of
+`evaluationPeriods`; configure both values when changing the evaluation window.
+Bundles and Aspects prefix custom names with the load balancer name to
 distinguish the same metric across resources; use different custom names for
 different metrics on one resource. Individual alarms use the exact supplied name.
 The recommended bundle
@@ -100,11 +96,11 @@ treatment, and all three actions can be configured per alarm, overriding bundle
 defaults. Individual constructs accept an instance or its identifier; an explicit
 identifier takes precedence when both are provided. The extended
 `DatabaseInstance` exposes `alarmReadLatencyAnomaly()` and
-`alarmWriteLatencyAnomaly()` methods. Like the new ALB alarms, these derive the
-breaching count from the evaluation window, validate periods and explicit counts,
-and preserve bundle missing-data settings when an individual setting is
-`undefined`. Bundles and Aspects prefix custom alarm names with the instance
-identifier, including each Aurora writer and reader; individual alarms use the
+`alarmWriteLatencyAnomaly()` methods. The breaching count defaults to two
+independently of `evaluationPeriods`. These alarms preserve bundle missing-data
+settings when an individual setting is `undefined`. Bundles and Aspects prefix
+custom alarm names with the instance identifier, including each Aurora writer and
+reader; individual alarms use the
 exact name supplied. This adds two alarms per database instance. The static
 latency alarms monitor `p90` against absolute thresholds using five consecutive
 one-minute periods; the new `Average` anomalies complement them by monitoring

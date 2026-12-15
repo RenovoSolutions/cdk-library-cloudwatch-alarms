@@ -743,54 +743,28 @@ test.each(anomalyAlarmCases)('$metricName anomaly alarm inherits default actions
 
 test.each(anomalyAlarmCases)('$metricName anomaly alarm rejects evaluation windows above the applicable limit', ({ method }) => {
   const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-  expect(() => stack.loadBalancer[method]({ period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('maximum evaluation window');
+  expect(() => stack.loadBalancer[method]({ period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('exceeds one day');
 });
 
-test.each(anomalyAlarmCases)('$metricName anomaly derives its breaching count from a custom evaluation window', ({ method }) => {
-  for (const evaluationPeriods of [1, 2, 6]) {
-    const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-    stack.loadBalancer[method]({ evaluationPeriods, period: Duration.minutes(1) });
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-      EvaluationPeriods: evaluationPeriods,
-      DatapointsToAlarm: Math.max(1, evaluationPeriods - 1),
-      Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 60 }) })]),
-    });
-  }
-});
-
-test.each(anomalyAlarmCases)('$metricName anomaly accepts CloudFormation-backed counts', ({ method }) => {
-  for (const explicitBreachingCount of [false, true]) {
-    const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-    const evaluationPeriods = new CfnParameter(stack, 'Periods', { type: 'Number' }).valueAsNumber;
-    stack.loadBalancer[method]({ evaluationPeriods, datapointsToAlarm: explicitBreachingCount ? 2 : undefined });
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-      EvaluationPeriods: { Ref: 'Periods' },
-      DatapointsToAlarm: explicitBreachingCount ? 2 : Match.absent(),
-    });
-  }
-});
-
-test.each(anomalyAlarmCases)('$metricName anomaly accepts hourly windows longer than one day', ({ method }) => {
+test.each(anomalyAlarmCases)('$metricName anomaly keeps its default breaching count when the evaluation window changes', ({ method, datapointsToAlarm }) => {
   const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-  stack.loadBalancer[method]({ period: Duration.hours(1), evaluationPeriods: 48 });
+  stack.loadBalancer[method]({ evaluationPeriods: 6, period: Duration.minutes(1) });
   Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-    EvaluationPeriods: 48,
-    DatapointsToAlarm: 47,
-    Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 3600 }) })]),
+    EvaluationPeriods: 6,
+    DatapointsToAlarm: datapointsToAlarm,
+    Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 60 }) })]),
   });
 });
 
-test.each(anomalyAlarmCases)('$metricName anomaly rejects breaching counts greater than the window', ({ method }) => {
-  const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-  expect(() => stack.loadBalancer[method]({ evaluationPeriods: 3, datapointsToAlarm: 4 }))
-    .toThrow('must not exceed evaluationPeriods');
-});
-
-test.each(anomalyAlarmCases)('$metricName anomaly rejects sub-minute and fractional-minute periods', ({ method }) => {
-  for (const seconds of [30, 90]) {
+test.each(anomalyAlarmCases)('$metricName anomaly accepts CloudFormation-backed counts', ({ method, datapointsToAlarm }) => {
+  for (const explicitBreachingCount of [false, true]) {
     const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-    expect(() => stack.loadBalancer[method]({ period: Duration.seconds(seconds) }))
-      .toThrow('must be a whole number of minutes and at least one minute');
+    const evaluationPeriods = new CfnParameter(stack, 'Periods', { type: 'Number' }).valueAsNumber;
+    stack.loadBalancer[method]({ evaluationPeriods, datapointsToAlarm: explicitBreachingCount ? 1 : undefined });
+    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+      EvaluationPeriods: { Ref: 'Periods' },
+      DatapointsToAlarm: explicitBreachingCount ? 1 : datapointsToAlarm,
+    });
   }
 });
 

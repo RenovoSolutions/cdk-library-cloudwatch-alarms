@@ -222,30 +222,17 @@ test('Aurora forwards latency anomaly settings and default actions to each write
 test.each(cases)('$metricName anomaly validates the instance identifier and evaluation window', ({ Alarm }) => {
   const stack = new Stack();
   expect(() => new Alarm(stack, 'MissingInstance', {})).toThrow('Either instanceIdentifier or databaseInstance must be specified.');
-  expect(() => new Alarm(stack, 'LongWindow', { instanceIdentifier: 'database', period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('maximum evaluation window');
+  expect(() => new Alarm(stack, 'LongWindow', { instanceIdentifier: 'database', period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('exceeds one day');
 });
 
-test.each(cases)('$metricName anomaly derives the breaching count and accepts one-minute periods', ({ Alarm }) => {
-  for (const evaluationPeriods of [1, 2, 6]) {
-    const stack = new Stack();
-    new Alarm(stack, 'Latency', { instanceIdentifier: 'database', evaluationPeriods, period: Duration.minutes(1) });
-    Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-      EvaluationPeriods: evaluationPeriods,
-      DatapointsToAlarm: Math.max(1, evaluationPeriods - 1),
-      Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 60 }) })]),
-    });
-  }
-});
-
-test.each(cases)('$metricName anomaly rejects invalid periods and breaching counts', ({ Alarm }) => {
-  for (const seconds of [30, 90]) {
-    const stack = new Stack();
-    expect(() => new Alarm(stack, 'Latency', { instanceIdentifier: 'database', period: Duration.seconds(seconds) }))
-      .toThrow('must be a whole number of minutes and at least one minute');
-  }
+test.each(cases)('$metricName anomaly keeps its default breaching count when the evaluation window changes', ({ Alarm }) => {
   const stack = new Stack();
-  expect(() => new Alarm(stack, 'Latency', { instanceIdentifier: 'database', evaluationPeriods: 3, datapointsToAlarm: 4 }))
-    .toThrow('must not exceed evaluationPeriods');
+  new Alarm(stack, 'Latency', { instanceIdentifier: 'database', evaluationPeriods: 6, period: Duration.minutes(1) });
+  Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
+    EvaluationPeriods: 6,
+    DatapointsToAlarm: 2,
+    Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 60 }) })]),
+  });
 });
 
 test.each(cases)('$metricName anomaly inherits the bundle policy when its setting is explicitly undefined', ({ config, metricName }) => {
@@ -290,21 +277,11 @@ test.each(cases)('$metricName anomaly accepts CloudFormation-backed counts', ({ 
     const stack = new Stack();
     const evaluationPeriods = new CfnParameter(stack, 'Periods', { type: 'Number' }).valueAsNumber;
     new Alarm(stack, 'Latency', {
-      instanceIdentifier: 'database', evaluationPeriods, datapointsToAlarm: explicitBreachingCount ? 2 : undefined,
+      instanceIdentifier: 'database', evaluationPeriods, datapointsToAlarm: explicitBreachingCount ? 1 : undefined,
     });
     Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
       EvaluationPeriods: { Ref: 'Periods' },
-      DatapointsToAlarm: explicitBreachingCount ? 2 : Match.absent(),
+      DatapointsToAlarm: explicitBreachingCount ? 1 : 2,
     });
   }
-});
-
-test.each(cases)('$metricName anomaly accepts hourly windows longer than one day', ({ Alarm }) => {
-  const stack = new Stack();
-  new Alarm(stack, 'Latency', { instanceIdentifier: 'database', period: Duration.hours(1), evaluationPeriods: 48 });
-  Template.fromStack(stack).hasResourceProperties('AWS::CloudWatch::Alarm', {
-    EvaluationPeriods: 48,
-    DatapointsToAlarm: 47,
-    Metrics: Match.arrayWith([Match.objectLike({ MetricStat: Match.objectLike({ Period: 3600 }) })]),
-  });
 });

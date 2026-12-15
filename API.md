@@ -92227,12 +92227,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* Two for latency; three for request volume.
 
 The number of breaching periods required to trigger the alarm.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -94123,12 +94123,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* Two for latency; three for request volume.
 
 The number of breaching periods required to trigger the alarm.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -94319,12 +94319,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* Two for latency; three for request volume.
 
 The number of breaching periods required to trigger the alarm.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -94502,12 +94502,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* Two for latency; three for request volume.
 
 The number of breaching periods required to trigger the alarm.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -94698,12 +94698,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* Two for latency; three for request volume.
 
 The number of breaching periods required to trigger the alarm.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -127545,12 +127545,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* 2
 
 The number of breaching periods required.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -128449,12 +128449,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* 2
 
 The number of breaching periods required.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -128633,12 +128633,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* 2
 
 The number of breaching periods required.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -128981,12 +128981,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* 2
 
 The number of breaching periods required.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 
@@ -130468,12 +130468,12 @@ public readonly datapointsToAlarm: number;
 ```
 
 - *Type:* number
-- *Default:* One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+- *Default:* 2
 
 The number of breaching periods required.
 
 Must not exceed `evaluationPeriods`.
-If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
+Configure separately when overriding `evaluationPeriods`.
 
 ---
 

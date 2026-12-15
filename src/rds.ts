@@ -3,13 +3,13 @@ import {
   aws_rds as rds,
   aws_cloudwatch as cloudwatch,
   Duration,
-  Token,
 } from 'aws-cdk-lib';
 import { IConstruct, Construct } from 'constructs';
-import { AlarmBaseProps, AnomalyComparisonOperator, validateAnomalyAlarm, validateTotalAlarmPeriod } from './common';
+import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
 
 const DEFAULT_LATENCY_ANOMALY_PERIOD = Duration.minutes(5);
 const DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS = 3;
+const DEFAULT_LATENCY_ANOMALY_DATAPOINTS_TO_ALARM = 2;
 
 /**
  * The recommended metrics for RDS alarms.
@@ -806,8 +806,8 @@ export interface RdsLatencyAnomalyAlarmBaseConfig extends AlarmBaseProps {
   readonly evaluationPeriods?: number;
   /**
    * The number of breaching periods required. Must not exceed `evaluationPeriods`.
-   * If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
-   * @default - One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+   * Configure separately when overriding `evaluationPeriods`.
+   * @default 2
    */
   readonly datapointsToAlarm?: number;
   /**
@@ -857,9 +857,8 @@ export class RdsInstanceReadLatencyAnomalyAlarm extends cloudwatch.AnomalyDetect
     const alarmName = props.alarmName ?? `${instanceIdentifier} - ${RdsRecommendedAlarmsMetrics.INSTANCE_READ_LATENCY_ANOMALY}`;
     const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
-    const datapointsToAlarm = props.datapointsToAlarm
-      ?? (Token.isUnresolved(evaluationPeriods) ? undefined : Math.max(1, evaluationPeriods - 1));
-    validateAnomalyAlarm(period, evaluationPeriods, datapointsToAlarm, alarmName);
+    const datapointsToAlarm = props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS_TO_ALARM;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -913,9 +912,8 @@ export class RdsInstanceWriteLatencyAnomalyAlarm extends cloudwatch.AnomalyDetec
     const alarmName = props.alarmName ?? `${instanceIdentifier} - ${RdsRecommendedAlarmsMetrics.INSTANCE_WRITE_LATENCY_ANOMALY}`;
     const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
-    const datapointsToAlarm = props.datapointsToAlarm
-      ?? (Token.isUnresolved(evaluationPeriods) ? undefined : Math.max(1, evaluationPeriods - 1));
-    validateAnomalyAlarm(period, evaluationPeriods, datapointsToAlarm, alarmName);
+    const datapointsToAlarm = props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS_TO_ALARM;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,

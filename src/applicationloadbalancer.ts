@@ -3,10 +3,9 @@ import {
   aws_elasticloadbalancingv2 as elbv2,
   aws_cloudwatch as cloudwatch,
   Duration,
-  Token,
 } from 'aws-cdk-lib';
 import { Construct, IConstruct } from 'constructs';
-import { AlarmBaseProps, AnomalyComparisonOperator, validateAnomalyAlarm, validateTotalAlarmPeriod } from './common';
+import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
 
 const DEFAULT_ANOMALY_PERIOD = Duration.minutes(5);
 
@@ -443,8 +442,8 @@ export interface ApplicationLoadBalancerAnomalyAlarmBaseConfig extends AlarmBase
   /**
    * The number of breaching periods required to trigger the alarm.
    * Must not exceed `evaluationPeriods`.
-   * If `evaluationPeriods` is unresolved and this is omitted, CloudWatch requires all periods to breach.
-   * @default - One fewer than a concrete `evaluationPeriods`, with a minimum of one; otherwise all periods.
+   * Configure separately when overriding `evaluationPeriods`.
+   * @default - Two for latency; three for request volume.
    */
   readonly datapointsToAlarm?: number;
   /**
@@ -488,9 +487,8 @@ export class ApplicationLoadBalancerTargetResponseTimeAnomalyAlarm extends cloud
     const alarmName = props.alarmName ?? `${props.loadBalancer.loadBalancerName} - ${ApplicationLoadBalancerRecommendedAlarmsMetrics.TARGET_RESPONSE_TIME_ANOMALY}`;
     const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? 3;
-    const datapointsToAlarm = props.datapointsToAlarm
-      ?? (Token.isUnresolved(evaluationPeriods) ? undefined : Math.max(1, evaluationPeriods - 1));
-    validateAnomalyAlarm(period, evaluationPeriods, datapointsToAlarm, alarmName);
+    const datapointsToAlarm = props.datapointsToAlarm ?? 2;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -533,9 +531,8 @@ export class ApplicationLoadBalancerRequestCountAnomalyAlarm extends cloudwatch.
     const alarmName = props.alarmName ?? `${props.loadBalancer.loadBalancerName} - ${ApplicationLoadBalancerRecommendedAlarmsMetrics.REQUEST_COUNT_ANOMALY}`;
     const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? 4;
-    const datapointsToAlarm = props.datapointsToAlarm
-      ?? (Token.isUnresolved(evaluationPeriods) ? undefined : Math.max(1, evaluationPeriods - 1));
-    validateAnomalyAlarm(period, evaluationPeriods, datapointsToAlarm, alarmName);
+    const datapointsToAlarm = props.datapointsToAlarm ?? 3;
+    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,

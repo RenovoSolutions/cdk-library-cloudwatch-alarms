@@ -170,7 +170,7 @@ test.each([...staticAlarms, ...anomalyAlarms])('%p rejects an evaluation window 
   const scope = stack();
   expect(() => new Alarm(scope, 'Alarm', {
     rule: rule(scope), threshold: 0.99, period: Duration.days(2), evaluationPeriods: 500,
-  })).toThrow('maximum evaluation window');
+  })).toThrow('exceeds one day');
 });
 
 test('bundle defaults are applied unless an individual action or missing-data setting overrides them', () => {
