@@ -1,7 +1,9 @@
 import {
   aws_cloudwatch as cloudwatch,
+  Annotations,
   Duration,
 } from 'aws-cdk-lib';
+import { IConstruct } from 'constructs';
 
 /**
  * The base properties for an alarm where default values
@@ -44,11 +46,12 @@ export type AnomalyComparisonOperator =
   | cloudwatch.ComparisonOperator.LESS_THAN_LOWER_THRESHOLD
   | cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD;
 
-export function validateTotalAlarmPeriod(period: Duration, evaluationPeriods: number, alarmName: string) {
+/** Adds an error annotation when the alarm's evaluation window exceeds one day. */
+export function validateTotalAlarmPeriod(period: Duration, evaluationPeriods: number, alarm: IConstruct) {
   const totalSeconds = period.toSeconds() * evaluationPeriods;
   const oneDayInSeconds = 86400; // 1 day = 86400 seconds
 
   if (totalSeconds > oneDayInSeconds) {
-    throw new Error(`The period (${period.toSeconds()}) over which the metric for ${alarmName} is measured multiplied by the number of evaluation periods (${evaluationPeriods}) exceeds one day. This is not allowed.`);
+    Annotations.of(alarm).addError(`The period (${period.toSeconds()}) over which the metric for ${alarm.node.path} is measured multiplied by the number of evaluation periods (${evaluationPeriods}) exceeds one day. This is not allowed.`);
   }
 }

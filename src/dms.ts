@@ -188,8 +188,6 @@ export class DmsReplicationInstanceCpuUtilizationAlarm extends cloudwatch.Alarm 
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high CPU utilization for the DMS Replication Instance.'
     + ' Consistent high CPU utilization can indicate a resource bottleneck or application performance problems.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -208,6 +206,8 @@ export class DmsReplicationInstanceCpuUtilizationAlarm extends cloudwatch.Alarm 
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -275,8 +275,6 @@ export class DmsReplicationInstanceFreeableMemoryAlarm extends cloudwatch.Alarm 
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to help prevent running out of memory.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -295,6 +293,8 @@ export class DmsReplicationInstanceFreeableMemoryAlarm extends cloudwatch.Alarm 
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -365,8 +365,6 @@ export class DmsReplicationInstanceFreeStorageSpaceAlarm extends cloudwatch.Alar
     const alarmDescription = props.alarmDescription ?? 'This alarm helps prevent storage full issues. This can prevent downtime'
       + ' that occurs when your replication instance runs out of storage.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -385,6 +383,8 @@ export class DmsReplicationInstanceFreeStorageSpaceAlarm extends cloudwatch.Alar
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -456,8 +456,6 @@ export class DmsReplicationInstanceWriteIopsAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high write IOPS for the DMS Replication Instance.'
     + ' High write IOPS can indicate heavy write activity or potential I/O bottlenecks.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -476,6 +474,8 @@ export class DmsReplicationInstanceWriteIopsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -554,8 +554,6 @@ export class DmsReplicationInstanceSwapUsageAlarm extends cloudwatch.AnomalyDete
       + ' High swap usage can indicate memory pressure, performance issues, or resource constraints.'
       + ' This alarm triggers when swap usage exceeds the upper threshold of the anomaly detection band.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -574,6 +572,8 @@ export class DmsReplicationInstanceSwapUsageAlarm extends cloudwatch.AnomalyDete
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -660,8 +660,6 @@ export class DmsReplicationTaskCdcLatencySourceAlarm extends cloudwatch.Alarm {
       + 'High values may indicate replication lag or source database performance issues. '
       + 'This can affect data freshness in real-time applications.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -681,6 +679,8 @@ export class DmsReplicationTaskCdcLatencySourceAlarm extends cloudwatch.Alarm {
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -767,8 +767,6 @@ export class DmsReplicationTaskCdcLatencyTargetAlarm extends cloudwatch.Alarm {
       + 'High values may indicate replication lag or target database performance issues. '
       + 'This can affect data consistency in downstream applications.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -788,6 +786,8 @@ export class DmsReplicationTaskCdcLatencyTargetAlarm extends cloudwatch.Alarm {
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

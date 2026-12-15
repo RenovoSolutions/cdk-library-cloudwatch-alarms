@@ -16,7 +16,10 @@ import {
   Match,
   Template,
 } from 'aws-cdk-lib/assertions';
+import { matchesServiceMetric } from './anomaly-test-helpers';
 import * as cloudfrontAlarms from '../src/cloudfront';
+
+const anomalyMetrics: Record<string, string> = { OriginLatencyAnomaly: 'OriginLatency' };
 
 class CloudFrontDistributionStack extends Stack {
 
@@ -265,7 +268,7 @@ test('stack should contain distribution recommended alarms if recommended alarms
         metricKey as keyof typeof cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics
       ];
 
-      return resourceProperties.MetricName === metricName;
+      return matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toEqual(1);
@@ -293,6 +296,7 @@ test('alarms can be applied individually to resources using extended construct',
   stack.distribution.alarmOriginLatency({
     threshold: 100,
   });
+  stack.distribution.alarmOriginLatencyAnomaly();
   stack.distribution.alarmDetailedFunctionValidationErrors(alarmDetailedConfig);
   stack.distribution.alarmDetailedFunctionExecutionErrors(alarmDetailedConfig);
   stack.distribution.alarmDetailedFunctionThrottles(alarmDetailedConfig);
@@ -314,7 +318,7 @@ test('alarms can be applied individually to resources using extended construct',
         metricKey as keyof typeof cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics
       ];
 
-      return resourceProperties.MetricName === metricName;
+      return matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(1);
@@ -385,7 +389,7 @@ test('when an resource is excluded from the aspect config it should not have ala
           metricKey as keyof typeof cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics
         ];
 
-        return resourceName.startsWith(distributionName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(distributionName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
       if (distributionName === 'Distribution1') {
         expect(alarms.length).toEqual(0);
@@ -439,7 +443,7 @@ test('default alarm actions are overridden when individual alarm actions are pro
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !anomalyMetrics[metric]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ 'Fn::GetAtt': [Match.stringLikeRegexp('^Lambda.*'), 'Arn'] })],
@@ -551,7 +555,7 @@ test('optional alarm configurations can be overwritten', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !anomalyMetrics[metric]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmName: Match.stringLikeRegexp('^Custom.*'),
@@ -593,7 +597,7 @@ test('AspectWithTreatMissingData', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !anomalyMetrics[metric]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       TreatMissingData: 'notBreaching',

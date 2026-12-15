@@ -118,8 +118,6 @@ export class SnsNumberOfMessagesPublishedAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.topic.metricNumberOfMessagesPublished({
@@ -132,6 +130,8 @@ export class SnsNumberOfMessagesPublishedAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'This alarm can detect when the number of SNS messages published is too low. For troubleshooting, check why the publishers are sending less traffic.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -193,8 +193,6 @@ export class SnsNumberOfNotificationsDeliveredAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.topic.metricNumberOfNotificationsDelivered({
@@ -207,6 +205,8 @@ export class SnsNumberOfNotificationsDeliveredAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'This alarm can detect when the number of SNS messages delivered is too low. This could be because of unintentional unsubscribing of an endpoint, or because of an SNS event that causes messages to experience delay.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -270,8 +270,6 @@ export class SnsNumberOfNotificationsFailedAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.topic.metricNumberOfNotificationsFailed({
@@ -286,6 +284,8 @@ export class SnsNumberOfNotificationsFailedAlarm extends cloudwatch.Alarm {
         + ' To troubleshoot failed notifications, enable logging to CloudWatch Logs. Checking the logs can help you find which'
         + ' subscribers are failing, as well as the status codes they are returning.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -350,8 +350,6 @@ export class SnsNumberOfNotificationsFilteredOutInvalidAttributesAlarm extends c
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.topic.metricNumberOfNotificationsFilteredOutInvalidAttributes({
@@ -366,6 +364,8 @@ export class SnsNumberOfNotificationsFilteredOutInvalidAttributesAlarm extends c
         + 'subscribers. Check if a publisher is publishing messages with invalid attributes or if an inappropriate filter is applied '
         + 'to a subscriber. You can also analyze CloudWatch Logs to help find the root cause of the issue.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -431,8 +431,6 @@ export class SnsNumberOfNotificationsFilteredOutInvalidMessageBodyAlarm extends 
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -453,6 +451,8 @@ export class SnsNumberOfNotificationsFilteredOutInvalidMessageBodyAlarm extends 
         + 'Check if a publisher is publishing messages with invalid message bodies, or if an inappropriate filter is applied to a subscriber. You '
         + 'can also analyze CloudWatch Logs to help find the root cause of the issue.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -517,8 +517,6 @@ export class SnsNumberOfNotificationsRedrivenToDlqAlarm extends cloudwatch.Alarm
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -537,6 +535,8 @@ export class SnsNumberOfNotificationsRedrivenToDlqAlarm extends cloudwatch.Alarm
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'This alarm helps to monitor the number of messages that are moved to a dead-letter queue.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -602,8 +602,6 @@ export class SnsNumberOfNotificationsFailedToRedriveToDlqAlarm extends cloudwatc
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -625,6 +623,8 @@ export class SnsNumberOfNotificationsFailedToRedriveToDlqAlarm extends cloudwatc
         + 'permissions to access the dead-letter queue. Refer to the dead-letter queue documentation '
         + '(https://docs.aws.amazon.com/sns/latest/dg/sns-dead-letter-queues.html) to learn more.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

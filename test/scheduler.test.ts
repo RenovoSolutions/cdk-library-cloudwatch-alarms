@@ -5,7 +5,7 @@ import {
   aws_scheduler as scheduler,
   aws_sns as sns,
 } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import * as alarms from '../src/scheduler';
 
 const staticAlarms = [
@@ -99,11 +99,12 @@ test('individual alarms honor all configurable values and all three actions', ()
   expect(template.toJSON()).toMatchSnapshot();
 });
 
-test.each(allAlarms)('%p rejects evaluation windows longer than one day', Alarm => {
+test.each(allAlarms)('%p annotates evaluation windows longer than one day', Alarm => {
   const scope = stack();
-  expect(() => new Alarm(scope, 'Alarm', {
+  new Alarm(scope, 'Alarm', {
     scheduleGroup: new scheduler.ScheduleGroup(scope, 'Group'), period: Duration.days(2), evaluationPeriods: 500,
-  })).toThrow('exceeds one day');
+  });
+  Annotations.fromStack(scope).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 });
 
 test('bundle defaults and individual overrides have the same precedence as other services', () => {

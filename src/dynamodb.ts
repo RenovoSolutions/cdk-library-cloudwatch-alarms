@@ -129,8 +129,6 @@ export class DynamoDbTableReadThrottleEventsAlarm extends cloudwatch.Alarm {
       + ' table. Sustained throttling of read requests can negatively impact your workload read operations and reduce the overall'
       + ' efficiency of the system.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -149,6 +147,8 @@ export class DynamoDbTableReadThrottleEventsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -221,8 +221,6 @@ export class DynamoDbTableSystemErrorsAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect sustained system errors for the DynamoDB table'
       + ' requests. System errors indicate internal service errors from DynamoDB and helps correlate to the issue that the client is having.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -241,6 +239,8 @@ export class DynamoDbTableSystemErrorsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -315,8 +315,6 @@ export class DynamoDbTableWriteThrottleEventsAlarm extends cloudwatch.Alarm {
       + ' table. Sustained throttling of write requests can negatively impact your workload write operations and reduce the overall'
       + ' efficiency of the system.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -335,6 +333,8 @@ export class DynamoDbTableWriteThrottleEventsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -410,8 +410,6 @@ export class DynamoDbTableAgeOfOldestUnreplicatedRecordAlarm extends cloudwatch.
     const alarmDescription = props.alarmDescription ?? 'This alarm can monitor unsuccessful replication attempts and'
       + ' the resulting delay in replication to the Kinesis data stream.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -431,6 +429,8 @@ export class DynamoDbTableAgeOfOldestUnreplicatedRecordAlarm extends cloudwatch.
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -503,8 +503,6 @@ export class DynamoDbTableFailedToReplicateRecordCountAlarm extends cloudwatch.A
     const alarmDescription = props.alarmDescription ?? 'This alarm can monitor the number of records that DynamoDB'
       + ' failed to replicate to your Kinesis data stream because of the item size limit of Kinesis Data Streams.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -524,6 +522,8 @@ export class DynamoDbTableFailedToReplicateRecordCountAlarm extends cloudwatch.A
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -600,8 +600,6 @@ export class DynamoDbTableThrottledPutRecordCountAlarm extends cloudwatch.Alarm 
     const alarmDescription = props.alarmDescription ?? 'This alarm can monitor the number of records that that were'
     + ' throttled by your Kinesis data stream because of insufficient Kinesis data stream capacity.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -621,6 +619,8 @@ export class DynamoDbTableThrottledPutRecordCountAlarm extends cloudwatch.Alarm 
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

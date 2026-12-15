@@ -111,8 +111,6 @@ export class SfStateMachineExecutionTimeAlarm extends cloudwatch.Alarm {
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect sudden increases in execution time.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -131,6 +129,8 @@ export class SfStateMachineExecutionTimeAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -199,8 +199,6 @@ export class SfStateMachineExecutionThrottledAlarm extends cloudwatch.Alarm {
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect throttled executions due to exceeding AWS service limits.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -219,6 +217,8 @@ export class SfStateMachineExecutionThrottledAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -288,8 +288,6 @@ export class SfStateMachineExecutionsFailedAlarm extends cloudwatch.Alarm {
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect workflows that are not working as expected.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -308,6 +306,8 @@ export class SfStateMachineExecutionsFailedAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -376,8 +376,6 @@ export class SfStateMachineExecutionsTimedOutAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm helps in identifying timeouts in state machine executions due to poor configuration,'
       + ' inadequate resource allocation, or issues in the called services that need addressing.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -396,6 +394,8 @@ export class SfStateMachineExecutionsTimedOutAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

@@ -129,8 +129,6 @@ export class LambdaErrorsAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 3;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricErrors({
@@ -145,6 +143,8 @@ export class LambdaErrorsAlarm extends cloudwatch.Alarm {
         + 'thrown by the code as well as exceptions thrown by the Lambda runtime. You can check the logs related to the '
         + 'function to diagnose the issue.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -221,8 +221,6 @@ export class LambdaThrottlesAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricThrottles({
@@ -239,6 +237,8 @@ export class LambdaThrottlesAlarm extends cloudwatch.Alarm {
         + 'issues in the function to improve the speed of processing and therefore improve throughput. 3) Increase the batch '
         + 'size of the function, so that more messages are processed by each function invocation.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -319,8 +319,6 @@ export class LambdaDurationAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricDuration({
@@ -335,6 +333,8 @@ export class LambdaDurationAlarm extends cloudwatch.Alarm {
       + 'Lambda function. Long durations might be because of changes in function code making the function take longer to '
       + 'execute, or the function\'s dependencies taking longer.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -410,8 +410,6 @@ export class LambdaDurationAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm
     const alarmDescription = props.alarmDescription ?? 'This anomaly detection alarm detects unusual drift in the '
       + 'function\'s execution duration compared to the expected baseline.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricDuration({
@@ -425,6 +423,8 @@ export class LambdaDurationAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -501,8 +501,6 @@ export class LambdaConcurrentExecutionsAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 10;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -523,6 +521,8 @@ export class LambdaConcurrentExecutionsAlarm extends cloudwatch.Alarm {
         + 'approaching the Region-level concurrency limit of your account. A function starts to be throttled if it '
         + 'reaches the concurrency limit.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -612,8 +612,6 @@ export class LambdaInvocationsAnomalyAlarm extends cloudwatch.AnomalyDetectionAl
     const alarmDescription = props.alarmDescription ?? 'This anomaly detection alarm detects unexpected drops or spikes'
       + ' in the function\'s invocation volume, which can indicate a broken trigger, an outage upstream, or a retry storm.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricInvocations({
@@ -627,6 +625,8 @@ export class LambdaInvocationsAnomalyAlarm extends cloudwatch.AnomalyDetectionAl
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

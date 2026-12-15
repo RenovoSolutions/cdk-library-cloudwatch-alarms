@@ -9,6 +9,7 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Template,
   Match,
 } from 'aws-cdk-lib/assertions';
@@ -788,50 +789,49 @@ Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
 
     const excludeAllButOneMetric = Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(m => m !== metricName);
 
-    expect(() => {
-      new snsAlarms.SnsRecommendedAlarms(stack, 'TopicAlarms', {
-        topic,
-        excludeAlarms: excludeAllButOneMetric,
-        configNumberOfMessagesPublishedAlarm: {
-          threshold: 1,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsDeliveredAlarm: {
-          threshold: 1,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsFailedAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsFailedToRedriveToDlqAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsFilteredOutInvalidAttributesAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsFilteredOutInvalidMessageBodyAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfNotificationsRedrivenToDlqAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-      });
-    }).toThrow('The period (86400) over which'),
+    new snsAlarms.SnsRecommendedAlarms(stack, 'TopicAlarms', {
+      topic,
+      excludeAlarms: excludeAllButOneMetric,
+      configNumberOfMessagesPublishedAlarm: {
+        threshold: 1,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsDeliveredAlarm: {
+        threshold: 1,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsFailedAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsFailedToRedriveToDlqAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsFilteredOutInvalidAttributesAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsFilteredOutInvalidMessageBodyAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfNotificationsRedrivenToDlqAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+    });
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 
     Template.fromStack(stack);
   });

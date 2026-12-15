@@ -143,7 +143,6 @@ export class EventBridgeRuleFailedInvocationsAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.FAILED_INVOCATIONS}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 1;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -155,6 +154,8 @@ export class EventBridgeRuleFailedInvocationsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects events that EventBridge could not deliver to a target. Inspect target permissions, availability, and retry settings.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -191,7 +192,6 @@ export class EventBridgeRuleInvocationsSentToDlqAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.INVOCATIONS_SENT_TO_DLQ}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 1;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -203,6 +203,8 @@ export class EventBridgeRuleInvocationsSentToDlqAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects events sent to an EventBridge target dead-letter queue. Inspect the retained events and resolve the delivery failure.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -238,7 +240,6 @@ export class EventBridgeRuleThrottledRulesAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.THROTTLED_RULES}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 3;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -250,6 +251,8 @@ export class EventBridgeRuleThrottledRulesAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects EventBridge rule throttling that delays target delivery. Review invocation quotas and target capacity.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -284,7 +287,6 @@ export class EventBridgeRuleIngestionToInvocationSuccessLatencyAlarm extends clo
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.INGESTION_TO_INVOCATION_SUCCESS_LATENCY}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 3;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -296,6 +298,8 @@ export class EventBridgeRuleIngestionToInvocationSuccessLatencyAlarm extends clo
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects slow EventBridge target delivery, including delays caused by retries. Investigate target response times and throttling.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -330,7 +334,6 @@ export class EventBridgeRuleSuccessfulInvocationRateAlarm extends cloudwatch.Ala
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.SUCCESSFUL_INVOCATION_RATE}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 3;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -349,6 +352,8 @@ export class EventBridgeRuleSuccessfulInvocationRateAlarm extends cloudwatch.Ala
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects a low fraction of successful EventBridge invocation attempts. Investigate retries, target capacity, and permissions.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -412,7 +417,6 @@ export class EventBridgeRuleTriggeredRulesAnomalyAlarm extends cloudwatch.Anomal
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.TRIGGERED_RULES_ANOMALY}`;
     const period = Duration.minutes(5);
     const evaluationPeriods = props.evaluationPeriods ?? 4;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -424,6 +428,8 @@ export class EventBridgeRuleTriggeredRulesAnomalyAlarm extends cloudwatch.Anomal
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unexpected changes in EventBridge rule execution volume. Review publishers and event patterns.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -452,7 +458,6 @@ export class EventBridgeRuleIngestionToInvocationSuccessLatencyAnomalyAlarm exte
     const alarmName = props.alarmName ?? `${rulePath(props.rule)} - ${EventBridgeRecommendedAlarmsMetrics.INGESTION_TO_INVOCATION_SUCCESS_LATENCY_ANOMALY}`;
     const period = Duration.minutes(5);
     const evaluationPeriods = props.evaluationPeriods ?? 3;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -464,6 +469,8 @@ export class EventBridgeRuleIngestionToInvocationSuccessLatencyAnomalyAlarm exte
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unusual increases in EventBridge target delivery latency relative to its historical baseline.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

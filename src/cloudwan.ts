@@ -115,7 +115,6 @@ export class CloudWanAttachmentPacketDropCountNoRouteAlarm extends cloudwatch.Al
     const alarmName = props.alarmName ?? `${props.attachmentId} - ${CloudWanAttachmentRecommendedAlarmsMetrics.PACKET_DROP_COUNT_NO_ROUTE}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -127,6 +126,8 @@ export class CloudWanAttachmentPacketDropCountNoRouteAlarm extends cloudwatch.Al
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects packets dropped because they did not match a route. Check attachment route propagation and core network routing policies.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -165,7 +166,6 @@ export class CloudWanAttachmentPacketDropCountBlackholeAlarm extends cloudwatch.
     const alarmName = props.alarmName ?? `${props.attachmentId} - ${CloudWanAttachmentRecommendedAlarmsMetrics.PACKET_DROP_COUNT_BLACKHOLE}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -177,6 +177,8 @@ export class CloudWanAttachmentPacketDropCountBlackholeAlarm extends cloudwatch.
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects packets dropped because they matched a blackhole route. Check core network blackhole routes and whether the dropped traffic is expected.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

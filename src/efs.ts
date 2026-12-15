@@ -114,8 +114,6 @@ export class EfsFileSystemPercentIOLimitAlarm extends cloudwatch.Alarm {
       + ' cannot scale with respect to I/O requests enough and the file system can be a resource bottleneck for the applications'
       + ' that use the file system.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -134,6 +132,8 @@ export class EfsFileSystemPercentIOLimitAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -206,8 +206,6 @@ export class EfsFileSystemBurstCreditBalanceAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect low burst credit balance of the file system.'
       + ' Consistent low burst credit balance can be an indicator of the slowing down in throughput and increase in I/O latency.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -226,6 +224,8 @@ export class EfsFileSystemBurstCreditBalanceAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

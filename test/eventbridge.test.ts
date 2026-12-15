@@ -5,7 +5,7 @@ import {
   aws_events as events,
   aws_sns as sns,
 } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import * as alarms from '../src/eventbridge';
 
 const staticAlarms = [
@@ -166,11 +166,12 @@ test('individual static and anomaly alarms honor configuration and all three act
   });
 });
 
-test.each([...staticAlarms, ...anomalyAlarms])('%p rejects an evaluation window longer than one day', Alarm => {
+test.each([...staticAlarms, ...anomalyAlarms])('%p annotates an evaluation window longer than one day', Alarm => {
   const scope = stack();
-  expect(() => new Alarm(scope, 'Alarm', {
+  new Alarm(scope, 'Alarm', {
     rule: rule(scope), threshold: 0.99, period: Duration.days(2), evaluationPeriods: 500,
-  })).toThrow('exceeds one day');
+  });
+  Annotations.fromStack(scope).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 });
 
 test('bundle defaults are applied unless an individual action or missing-data setting overrides them', () => {

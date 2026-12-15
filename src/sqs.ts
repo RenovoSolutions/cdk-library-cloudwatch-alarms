@@ -102,8 +102,6 @@ export class SqsApproximateAgeOfOldestMessageAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateAgeOfOldestMessage({
@@ -121,6 +119,8 @@ export class SqsApproximateAgeOfOldestMessageAlarm extends cloudwatch.Alarm {
         + 'how quickly messages are being processed. To prevent messages from being deleted before processed, consider '
         + 'configuring the dead-letter queue to sideline potential poison pill messages.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -191,8 +191,6 @@ export class SqsApproximateNumberOfMessagesNotVisibleAlarm extends cloudwatch.Al
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateNumberOfMessagesNotVisible({
@@ -207,6 +205,8 @@ export class SqsApproximateNumberOfMessagesNotVisibleAlarm extends cloudwatch.Al
         + 'messages with respect to QueueName. For troubleshooting, check message backlog decreasing '
         + '(https://repost.aws/knowledge-center/sqs-message-backlog).',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -270,8 +270,6 @@ export class SqsApproximateNumberOfMessagesVisibleAlarm extends cloudwatch.Alarm
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateNumberOfMessagesVisible({
@@ -285,6 +283,8 @@ export class SqsApproximateNumberOfMessagesVisibleAlarm extends cloudwatch.Alarm
       alarmDescription: props.alarmDescription ?? 'This alarm watches for the message queue backlog to be bigger '
       + 'than expected, indicating that consumers are too slow or there are not enough consumers.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -344,8 +344,6 @@ export class SqsNumberOfMessagesSentAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricNumberOfMessagesSent({
@@ -358,6 +356,8 @@ export class SqsNumberOfMessagesSentAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -749,4 +749,3 @@ export class SqsRecommendedAlarmsAspect implements IAspect {
     }
   }
 };
-

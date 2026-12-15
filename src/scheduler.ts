@@ -101,7 +101,6 @@ export class SchedulerTargetErrorThrottledCountAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${props.scheduleGroup.scheduleGroupName} - ${SchedulerRecommendedAlarmsMetrics.TARGET_ERROR_THROTTLED_COUNT}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -113,6 +112,8 @@ export class SchedulerTargetErrorThrottledCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects persistent throttling by Scheduler targets. Spread invocations with flexible time windows or increase target capacity.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -146,7 +147,6 @@ export class SchedulerInvocationThrottleCountAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${props.scheduleGroup.scheduleGroupName} - ${SchedulerRecommendedAlarmsMetrics.INVOCATION_THROTTLE_COUNT}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -158,6 +158,8 @@ export class SchedulerInvocationThrottleCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects persistent EventBridge Scheduler invocation throttling. Review flexible time windows and invocation quotas.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -191,7 +193,6 @@ export class SchedulerInvocationDroppedCountAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${props.scheduleGroup.scheduleGroupName} - ${SchedulerRecommendedAlarmsMetrics.INVOCATION_DROPPED_COUNT}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 1;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -203,6 +204,8 @@ export class SchedulerInvocationDroppedCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects invocations dropped by EventBridge Scheduler. Investigate the target and schedule retry policy.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -237,7 +240,6 @@ export class SchedulerInvocationsFailedToBeSentToDeadLetterCountAlarm extends cl
     const alarmName = props.alarmName ?? `${props.scheduleGroup.scheduleGroupName} - ${SchedulerRecommendedAlarmsMetrics.INVOCATIONS_FAILED_TO_BE_SENT_TO_DEAD_LETTER_COUNT}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -249,6 +251,8 @@ export class SchedulerInvocationsFailedToBeSentToDeadLetterCountAlarm extends cl
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects EventBridge Scheduler failures to retain invocations in a dead-letter queue. Check queue permissions and availability.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -312,7 +316,6 @@ export class SchedulerInvocationAttemptCountAnomalyAlarm extends cloudwatch.Anom
     const alarmName = props.alarmName ?? `${props.scheduleGroup.scheduleGroupName} - ${SchedulerRecommendedAlarmsMetrics.INVOCATION_ATTEMPT_COUNT_ANOMALY}`;
     const period = Duration.minutes(5);
     const evaluationPeriods = props.evaluationPeriods ?? 4;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -324,6 +327,8 @@ export class SchedulerInvocationAttemptCountAnomalyAlarm extends cloudwatch.Anom
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unexpected changes in Scheduler invocation-attempt volume. Check schedule configuration, retries, and upstream provisioning.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

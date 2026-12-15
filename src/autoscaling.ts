@@ -99,8 +99,6 @@ export class AutoScalingGroupGroupInServiceCapacityAlarm extends cloudwatch.Alar
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect a low availability in your auto scaling group'
       + ' because of launch failures or suspended launches.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -119,6 +117,8 @@ export class AutoScalingGroupGroupInServiceCapacityAlarm extends cloudwatch.Alar
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

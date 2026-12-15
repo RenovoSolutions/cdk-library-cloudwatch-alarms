@@ -130,8 +130,6 @@ export class ElastiCacheClusterDatabaseMemoryUsagePercentageAlarm extends cloudw
       + ' can avoid failures when writing to your cluster. It is useful to know when you will need to scale up your cluster if your application'
       + ' does not expect to experience evictions.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -150,6 +148,8 @@ export class ElastiCacheClusterDatabaseMemoryUsagePercentageAlarm extends cloudw
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -187,8 +187,6 @@ export class ElastiCacheReplicationGroupDatabaseMemoryUsagePercentageAlarm exten
       + ' can avoid failures when writing to your cluster. It is useful to know when you will need to scale up your cluster if your application'
       + ' does not expect to experience evictions.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -207,6 +205,8 @@ export class ElastiCacheReplicationGroupDatabaseMemoryUsagePercentageAlarm exten
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -282,8 +282,6 @@ export class ElastiCacheClusterEngineCpuUtilizationAlarm extends cloudwatch.Alar
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high CPU utilization of the Redis OSS engine thread.'
       + ' It is useful if you want to monitor the CPU usage of the database engine itself.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -302,6 +300,8 @@ export class ElastiCacheClusterEngineCpuUtilizationAlarm extends cloudwatch.Alar
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -337,8 +337,6 @@ export class ElastiCacheReplicationGroupEngineCpuUtilizationAlarm extends cloudw
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high CPU utilization of the Redis OSS engine thread.'
       + ' It is useful if you want to monitor the CPU usage of the database engine itself.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -357,6 +355,8 @@ export class ElastiCacheReplicationGroupEngineCpuUtilizationAlarm extends cloudw
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -429,8 +429,6 @@ export class ElastiCacheClusterReplicationLagAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect a delay between data updates on the primary node'
       + ' and their synchronization to replica node. It helps to ensure data consistency of a read replica cluster node.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -449,6 +447,8 @@ export class ElastiCacheClusterReplicationLagAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -485,8 +485,6 @@ export class ElastiCacheReplicationGroupReplicationLagAlarm extends cloudwatch.A
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect a delay between data updates on the primary node'
       + ' and their synchronization to replica node. It helps to ensure data consistency of a read replica cluster node.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -505,6 +503,8 @@ export class ElastiCacheReplicationGroupReplicationLagAlarm extends cloudwatch.A
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

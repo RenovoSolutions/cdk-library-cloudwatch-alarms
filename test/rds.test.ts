@@ -12,6 +12,7 @@ import {
   StackProps,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Match,
   Template,
 } from 'aws-cdk-lib/assertions';
@@ -341,9 +342,10 @@ test('ReplicaLagUnavailable validates the instance identifier and evaluation win
   const stack = new Stack();
   expect(() => new rdsAlarms.RdsReadReplicaLagUnavailableAlarm(stack, 'MissingInstance', {}))
     .toThrow('Either instanceIdentifier or databaseInstance must be specified.');
-  expect(() => new rdsAlarms.RdsReadReplicaLagUnavailableAlarm(stack, 'LongWindow', {
+  new rdsAlarms.RdsReadReplicaLagUnavailableAlarm(stack, 'LongWindow', {
     instanceIdentifier: 'reader', period: Duration.days(2),
-  })).toThrow('exceeds one day');
+  });
+  Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 });
 
 test('ReplicaLagAnomaly alarm honors explicit evaluationPeriods, datapointsToAlarm, and stdDevs overrides', () => {

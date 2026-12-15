@@ -105,8 +105,6 @@ export class NetworkLoadBalancerTcpElbResetCountAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the load balancer is sending TCP reset packets.'
       + ' A high number of resets can indicate connectivity issues between the load balancer and clients.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -125,6 +123,8 @@ export class NetworkLoadBalancerTcpElbResetCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -194,8 +194,6 @@ export class NetworkLoadBalancerTcpTargetResetCountAlarm extends cloudwatch.Alar
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the targets are sending TCP reset packets.'
       + ' A high number of resets can indicate connectivity issues between the load balancer and targets.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -214,6 +212,8 @@ export class NetworkLoadBalancerTcpTargetResetCountAlarm extends cloudwatch.Alar
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

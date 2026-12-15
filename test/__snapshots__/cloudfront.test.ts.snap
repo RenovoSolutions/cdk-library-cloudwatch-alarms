@@ -181,6 +181,60 @@ exports[`AspectWithTreatMissingData 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "DistributionMonitoringSubscription2503EB92": {
       "Properties": {
         "DistributionId": {
@@ -413,6 +467,60 @@ exports[`CloudFrontDistributionSnapshot 1`] = `
         "Namespace": "AWS/CloudFront",
         "Period": 60,
         "Threshold": 100,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -710,6 +818,75 @@ exports[`CloudFrontDistributionSnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "cloudfrontDistributionAlarmsDistributionOriginLatencyAnomaly66A5E063": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
   },
   "Rules": {
     "CheckBootstrapVersion": {
@@ -884,6 +1061,60 @@ exports[`CloudFrontDistributionSnapshotWithExclusion 1`] = `
         "Namespace": "AWS/CloudFront",
         "Period": 60,
         "Threshold": 100,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -1352,6 +1583,75 @@ exports[`DistributionSnapshotDefaultActionsInUseWithDetails 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "cloudFrontDistributionAlarmsDistributionOriginLatencyAnomalyF21C34AC": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
   },
   "Rules": {
     "CheckBootstrapVersion": {
@@ -1690,6 +1990,60 @@ exports[`DistributionSnapshotWithDetailedList 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "DistributionMonitoringSubscription2503EB92": {
       "Properties": {
         "DistributionId": {
@@ -1888,6 +2242,60 @@ exports[`SnapshotForCloudFrontDistributionConstruct 1`] = `
         "Period": 60,
         "Statistic": "Average",
         "Threshold": 100,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "DistributionCloudFrontDistributionRecommendedAlarmsDistributionOriginLatencyAnomalyE100CA9C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -2312,6 +2720,60 @@ exports[`alarms can be applied individually to resources using extended construc
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "DistributionOriginLatencyAnomalyAlarmC15034B0": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
   },
   "Rules": {
     "CheckBootstrapVersion": {
@@ -2689,6 +3151,75 @@ exports[`default alarm actions are overridden when individual alarm actions are 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "cloudfrontDistributionAlarmsDistributionOriginLatencyAnomaly66A5E063": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
   },
   "Rules": {
     "CheckBootstrapVersion": {
@@ -3052,6 +3583,60 @@ exports[`optional alarm configurations can be overwritten 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "DistributionMonitoringSubscription2503EB92": {
       "Properties": {
         "DistributionId": {
@@ -3287,6 +3872,60 @@ exports[`stack should contain distribution recommended alarms if recommended ala
         "Namespace": "AWS/CloudFront",
         "Period": 60,
         "Threshold": 100,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "DistributionCloudFrontDistributionRecommendedAlarmsFromAspectDistributionOriginLatencyAnomaly2FDD5806": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution830FAC52",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution830FAC52",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
@@ -3650,6 +4289,60 @@ exports[`when an resource is excluded from the aspect config it should not have 
         "Namespace": "AWS/CloudFront",
         "Period": 60,
         "Threshold": 100,
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "Distribution2CloudFrontDistributionRecommendedAlarmsFromAspectDistribution2OriginLatencyAnomalyF5C3A3DB": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "Distribution2A3FAFEFD",
+              },
+              " - OriginLatencyAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 2,
+        "EvaluationPeriods": 3,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "DistributionId",
+                    "Value": {
+                      "Ref": "Distribution2A3FAFEFD",
+                    },
+                  },
+                  {
+                    "Name": "Region",
+                    "Value": "Global",
+                  },
+                ],
+                "MetricName": "OriginLatency",
+                "Namespace": "AWS/CloudFront",
+              },
+              "Period": 300,
+              "Stat": "p90",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
         "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",

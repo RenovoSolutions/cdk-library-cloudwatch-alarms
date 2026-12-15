@@ -123,8 +123,6 @@ export class ApplicationLoadBalancerRejectedConnectionCountAlarm extends cloudwa
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the load balancer is rejecting connections.'
       + ' Rejected connections can indicate that the load balancer has reached its maximum connection limit.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -143,6 +141,8 @@ export class ApplicationLoadBalancerRejectedConnectionCountAlarm extends cloudwa
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -214,8 +214,6 @@ export class ApplicationLoadBalancerHttpCode4xxCountAlarm extends cloudwatch.Ano
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the load balancer is generating 4XX errors.'
       + ' A high number of 4XX errors can indicate client-side issues or misconfigured requests.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -233,6 +231,8 @@ export class ApplicationLoadBalancerHttpCode4xxCountAlarm extends cloudwatch.Ano
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -303,8 +303,6 @@ export class ApplicationLoadBalancerHttpCode5xxCountAlarm extends cloudwatch.Ano
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the load balancer is generating 5XX errors.'
       + ' A high number of 5XX errors can indicate issues with the load balancer itself.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -322,6 +320,8 @@ export class ApplicationLoadBalancerHttpCode5xxCountAlarm extends cloudwatch.Ano
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -391,8 +391,6 @@ export class ApplicationLoadBalancerHttpCodeTarget5xxCountAlarm extends cloudwat
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect when the targets are generating 5XX errors.'
       + ' A high number of 5XX errors can indicate issues with the application or backend services.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -411,6 +409,8 @@ export class ApplicationLoadBalancerHttpCodeTarget5xxCountAlarm extends cloudwat
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -488,7 +488,6 @@ export class ApplicationLoadBalancerTargetResponseTimeAnomalyAlarm extends cloud
     const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? 3;
     const datapointsToAlarm = props.datapointsToAlarm ?? 2;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -500,6 +499,8 @@ export class ApplicationLoadBalancerTargetResponseTimeAnomalyAlarm extends cloud
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unusually high ALB backend response latency relative to its historical baseline. Review target performance and dependencies.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -532,7 +533,6 @@ export class ApplicationLoadBalancerRequestCountAnomalyAlarm extends cloudwatch.
     const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? 4;
     const datapointsToAlarm = props.datapointsToAlarm ?? 3;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -544,6 +544,8 @@ export class ApplicationLoadBalancerRequestCountAnomalyAlarm extends cloudwatch.
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
