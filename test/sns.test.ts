@@ -13,7 +13,13 @@ import {
   Template,
   Match,
 } from 'aws-cdk-lib/assertions';
+import { matchesServiceMetric } from './anomaly-test-helpers';
 import * as snsAlarms from '../src/sns';
+
+const anomalyMetrics: Record<string, string> = {
+  NumberOfMessagesPublishedAnomaly: 'NumberOfMessagesPublished',
+  NumberOfNotificationsDeliveredAnomaly: 'NumberOfNotificationsDelivered',
+};
 
 test('Snapshot', () => {
   const app = new App();
@@ -197,7 +203,7 @@ test('stack should contain recommended alarms for each topic if recommended alar
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(topicName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(topicName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       expect(alarms.length).toBe(1);
@@ -249,7 +255,7 @@ test('stack should not include an alarm if its excluded when aspect is applied',
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(topicName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(topicName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       if (metricName === snsAlarms.SnsRecommendedAlarmsMetrics.NUMBER_OF_MESSAGES_PUBLISHED) {
@@ -299,7 +305,7 @@ test('stack should contain recommended alarms for topics where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Topic1') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Topic1') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(0);
@@ -310,7 +316,7 @@ test('stack should contain recommended alarms for topics where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Topic2') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Topic2') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(1);
@@ -356,7 +362,7 @@ test('stack should contain recommended alarms for topics where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Topic1') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Topic1') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(0);
@@ -367,7 +373,7 @@ test('stack should contain recommended alarms for topics where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Topic2') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Topic2') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(1);
@@ -415,7 +421,7 @@ test('default alarm actions are used when provided in configuration', () => {
 
   const template = Template.fromStack(stack);
 
-  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ 'Fn::GetAtt': [Match.stringLikeRegexp('^Lambda.*'), 'Arn'] })],
@@ -536,7 +542,7 @@ test('default alarm actions are overridden when individual alarm actions are pro
 
   const template = Template.fromStack(stack);
 
-  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ Ref: Match.stringLikeRegexp('^AlarmTopic.*') })],
@@ -573,6 +579,8 @@ test('alarms can be applied individually to buckets using extended construct', (
     threshold: 0,
   });
 
+  topic.alarmNumberOfMessagesPublishedAnomaly();
+  topic.alarmNumberOfNotificationsDeliveredAnomaly();
   topic.alarmNumberOfNotificationsFilteredOutInvalidAttributes();
 
   topic.alarmNumberOfNotificationsFilteredOutInvalidMessageBody();
@@ -594,7 +602,7 @@ test('alarms can be applied individually to buckets using extended construct', (
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Topic') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Topic') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(bucketErrors.length).toBe(1);
@@ -760,7 +768,7 @@ test('optional alarm configurations can be overwritten', () => {
 
   const template = Template.fromStack(stack);
 
-  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmName: Match.stringLikeRegexp('^Custom.*'),
@@ -775,7 +783,7 @@ test('optional alarm configurations can be overwritten', () => {
   });
 });
 
-Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
+Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
   test(`alarm for ${metricName} should not exceed one day period`, () => {
     const app = new App();
     const stack = new Stack(app, 'TestStack', {
@@ -881,7 +889,7 @@ test('when a resource is excluded from the aspect config it should not have alar
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(topicName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(topicName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       if (topicName === 'Topic1') {
@@ -922,7 +930,7 @@ test('AspectWithTreatMissingData', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(snsAlarms.SnsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       TreatMissingData: 'notBreaching',

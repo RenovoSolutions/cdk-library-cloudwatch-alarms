@@ -5,7 +5,11 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import { IConstruct, Construct } from 'constructs';
-import { AlarmBaseProps, validateTotalAlarmPeriod } from './common';
+import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
+
+const DEFAULT_ANOMALY_PERIOD = Duration.minutes(5);
+const DEFAULT_ANOMALY_EVALUATION_PERIODS = 4;
+const DEFAULT_ANOMALY_DATAPOINTS_TO_ALARM = 3;
 
 /**
  * The recommended metrics for SNS topic alarms.
@@ -15,10 +19,14 @@ export enum SnsRecommendedAlarmsMetrics {
    * The number of messages published to the topic.
    */
   NUMBER_OF_MESSAGES_PUBLISHED = 'NumberOfMessagesPublished',
+  /** Anomaly detection on `NumberOfMessagesPublished`. */
+  NUMBER_OF_MESSAGES_PUBLISHED_ANOMALY = 'NumberOfMessagesPublishedAnomaly',
   /**
    * The number of notifications delivered.
    */
   NUMBER_OF_NOTIFICATIONS_DELIVERED = 'NumberOfNotificationsDelivered',
+  /** Anomaly detection on `NumberOfNotificationsDelivered`. */
+  NUMBER_OF_NOTIFICATIONS_DELIVERED_ANOMALY = 'NumberOfNotificationsDeliveredAnomaly',
   /**
    * The number of notifications failed.
    */
@@ -632,6 +640,134 @@ export class SnsNumberOfNotificationsFailedToRedriveToDlqAlarm extends cloudwatc
   }
 }
 
+/** Shared configuration for SNS publishing and delivery anomaly alarms. */
+export interface SnsAnomalyAlarmBaseConfig extends AlarmBaseProps {
+  /**
+   * The period over which the average is calculated.
+   * @default Duration.minutes(5)
+   */
+  readonly period?: Duration;
+  /**
+   * The width of the anomaly band in standard deviations, using CDK's default.
+   * @default 2
+   */
+  readonly stdDevs?: number;
+  /**
+   * The number of periods evaluated.
+   * @default 4
+   */
+  readonly evaluationPeriods?: number;
+  /**
+   * The number of breaching periods required. Configure independently of `evaluationPeriods`.
+   * @default 3
+   */
+  readonly datapointsToAlarm?: number;
+  /**
+   * The anomaly-band comparison operator. Lower-band detection can be selected independently.
+   * @default cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD
+   */
+  readonly comparisonOperator?: AnomalyComparisonOperator;
+  /**
+   * The alarm name. Bundles and Aspects prefix custom names with the topic name.
+   * Individual alarms use the exact supplied name.
+   * @default - Topic name followed by the metric name and Anomaly.
+   */
+  readonly alarmName?: string;
+  /**
+   * The alarm description.
+   * @default - Describes deviations in the averaged metric from its historical baseline.
+   */
+  readonly alarmDescription?: string;
+}
+
+/** Configuration for the SNS publishing anomaly alarm. */
+export interface SnsNumberOfMessagesPublishedAnomalyAlarmConfig extends SnsAnomalyAlarmBaseConfig {}
+
+/** Properties for the SNS publishing anomaly alarm. */
+export interface SnsNumberOfMessagesPublishedAnomalyAlarmProps extends SnsNumberOfMessagesPublishedAnomalyAlarmConfig {
+  /** The SNS topic to monitor. */
+  readonly topic: sns.ITopic;
+}
+
+/**
+ * Detects deviations in averaged SNS `NumberOfMessagesPublished` values.
+ *
+ * Uses `Average`, following the library's anomaly-counter convention. Three of four
+ * five-minute periods must breach either band by default, requiring persistent changes.
+ * AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
+ * sparse or missing samples are not reliable outage signals. Static alarms remain available.
+ *
+ * @see https://docs.aws.amazon.com/sns/latest/dg/sns-monitoring-using-cloudwatch.html
+ */
+export class SnsNumberOfMessagesPublishedAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: SnsNumberOfMessagesPublishedAnomalyAlarmProps) {
+    const alarmName = props.alarmName ?? `${props.topic.topicName} - ${SnsRecommendedAlarmsMetrics.NUMBER_OF_MESSAGES_PUBLISHED_ANOMALY}`;
+    const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_ANOMALY_EVALUATION_PERIODS;
+
+    super(scope, id, {
+      alarmName,
+      metric: props.topic.metricNumberOfMessagesPublished({ period, statistic: 'Average' }),
+      stdDevs: props.stdDevs,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_ANOMALY_DATAPOINTS_TO_ALARM,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers, subscriptions, and delivery health.',
+    });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
+/** Configuration for the SNS delivery anomaly alarm. */
+export interface SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig extends SnsAnomalyAlarmBaseConfig {}
+
+/** Properties for the SNS delivery anomaly alarm. */
+export interface SnsNumberOfNotificationsDeliveredAnomalyAlarmProps extends SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig {
+  /** The SNS topic to monitor. */
+  readonly topic: sns.ITopic;
+}
+
+/**
+ * Detects deviations in averaged SNS `NumberOfNotificationsDelivered` values.
+ *
+ * Uses `Average`, following the library's anomaly-counter convention. Three of four
+ * five-minute periods must breach either band by default, requiring persistent changes.
+ * AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
+ * sparse or missing samples are not reliable outage signals. Static alarms remain available.
+ *
+ * @see https://docs.aws.amazon.com/sns/latest/dg/sns-monitoring-using-cloudwatch.html
+ */
+export class SnsNumberOfNotificationsDeliveredAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: SnsNumberOfNotificationsDeliveredAnomalyAlarmProps) {
+    const alarmName = props.alarmName ?? `${props.topic.topicName} - ${SnsRecommendedAlarmsMetrics.NUMBER_OF_NOTIFICATIONS_DELIVERED_ANOMALY}`;
+    const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_ANOMALY_EVALUATION_PERIODS;
+
+    super(scope, id, {
+      alarmName,
+      metric: props.topic.metricNumberOfNotificationsDelivered({ period, statistic: 'Average' }),
+      stdDevs: props.stdDevs,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_ANOMALY_DATAPOINTS_TO_ALARM,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged SNS delivery metrics relative to their historical baseline. Review publishers, subscriptions, and delivery health.',
+    });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
 export interface SnsRecommendedAlarmsConfig {
   /**
    * The default action to take when an alarm is triggered.
@@ -673,10 +809,14 @@ export interface SnsRecommendedAlarmsConfig {
    * The configuration for the NumberOfMessagesPublished alarm.
    */
   readonly configNumberOfMessagesPublishedAlarm: SnsNumberOfMessagesPublishedAlarmConfig;
+  /** The configuration for the `NumberOfMessagesPublished` anomaly alarm. */
+  readonly configNumberOfMessagesPublishedAnomalyAlarm?: SnsNumberOfMessagesPublishedAnomalyAlarmConfig;
   /**
    * The configuration for the NumberOfNotificationsDelivered alarm.
    */
   readonly configNumberOfNotificationsDeliveredAlarm: SnsNumberOfNotificationsDeliveredAlarmConfig;
+  /** The configuration for the `NumberOfNotificationsDelivered` anomaly alarm. */
+  readonly configNumberOfNotificationsDeliveredAnomalyAlarm?: SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig;
   /**
    * The configuration for the NumberOfNotificationsFailed alarm.
    */
@@ -716,10 +856,14 @@ export class SnsRecommendedAlarms extends Construct {
    * The NumberOfMessagesPublished alarm.
    */
   public readonly alarmNumberOfMessagesPublished?: SnsNumberOfMessagesPublishedAlarm;
+  /** The `NumberOfMessagesPublished` anomaly alarm, if enabled. */
+  public readonly alarmNumberOfMessagesPublishedAnomaly?: SnsNumberOfMessagesPublishedAnomalyAlarm;
   /**
    * The NumberOfNotificationsDelivered alarm.
    */
   public readonly alarmNumberOfNotificationsDelivered?: SnsNumberOfNotificationsDeliveredAlarm;
+  /** The `NumberOfNotificationsDelivered` anomaly alarm, if enabled. */
+  public readonly alarmNumberOfNotificationsDeliveredAnomaly?: SnsNumberOfNotificationsDeliveredAnomalyAlarm;
   /**
    * The NumberOfNotificationsFailed alarm.
    */
@@ -743,6 +887,32 @@ export class SnsRecommendedAlarms extends Construct {
 
   constructor(scope: Construct, id: string, props: SnsRecommendedAlarmsProps) {
     super(scope, id);
+
+    if (!props.excludeAlarms?.includes(SnsRecommendedAlarmsMetrics.NUMBER_OF_NOTIFICATIONS_DELIVERED_ANOMALY)) {
+      this.alarmNumberOfNotificationsDeliveredAnomaly = new SnsNumberOfNotificationsDeliveredAnomalyAlarm(this, `${id}_NumberOfNotificationsDeliveredAnomalyAlarm`, {
+        topic: props.topic,
+        ...props.configNumberOfNotificationsDeliveredAnomalyAlarm,
+        alarmAction: props.configNumberOfNotificationsDeliveredAnomalyAlarm?.alarmAction ?? props.defaultAlarmAction,
+        okAction: props.configNumberOfNotificationsDeliveredAnomalyAlarm?.okAction ?? props.defaultOkAction,
+        insufficientDataAction: props.configNumberOfNotificationsDeliveredAnomalyAlarm?.insufficientDataAction ?? props.defaultInsufficientDataAction,
+        treatMissingData: props.configNumberOfNotificationsDeliveredAnomalyAlarm?.treatMissingData ?? props.treatMissingData,
+        alarmName: props.configNumberOfNotificationsDeliveredAnomalyAlarm?.alarmName
+          ? `${props.topic.topicName} - ${props.configNumberOfNotificationsDeliveredAnomalyAlarm.alarmName}` : undefined,
+      });
+    }
+
+    if (!props.excludeAlarms?.includes(SnsRecommendedAlarmsMetrics.NUMBER_OF_MESSAGES_PUBLISHED_ANOMALY)) {
+      this.alarmNumberOfMessagesPublishedAnomaly = new SnsNumberOfMessagesPublishedAnomalyAlarm(this, `${id}_NumberOfMessagesPublishedAnomalyAlarm`, {
+        topic: props.topic,
+        ...props.configNumberOfMessagesPublishedAnomalyAlarm,
+        alarmAction: props.configNumberOfMessagesPublishedAnomalyAlarm?.alarmAction ?? props.defaultAlarmAction,
+        okAction: props.configNumberOfMessagesPublishedAnomalyAlarm?.okAction ?? props.defaultOkAction,
+        insufficientDataAction: props.configNumberOfMessagesPublishedAnomalyAlarm?.insufficientDataAction ?? props.defaultInsufficientDataAction,
+        treatMissingData: props.configNumberOfMessagesPublishedAnomalyAlarm?.treatMissingData ?? props.treatMissingData,
+        alarmName: props.configNumberOfMessagesPublishedAnomalyAlarm?.alarmName
+          ? `${props.topic.topicName} - ${props.configNumberOfMessagesPublishedAnomalyAlarm.alarmName}` : undefined,
+      });
+    }
 
     if (!props.excludeAlarms?.includes(SnsRecommendedAlarmsMetrics.NUMBER_OF_MESSAGES_PUBLISHED)) {
       this.alarmNumberOfMessagesPublished = new SnsNumberOfMessagesPublishedAlarm(this, `${id}_NumberOfMessagesPublishedAlarm`, {
@@ -893,6 +1063,24 @@ export class SnsRecommendedAlarms extends Construct {
 export class Topic extends sns.Topic {
   constructor(scope: Construct, id: string, props?: sns.TopicProps) {
     super(scope, id, props);
+  }
+
+  /** Creates the `NumberOfMessagesPublished` anomaly alarm. */
+  public alarmNumberOfMessagesPublishedAnomaly(
+    props?: SnsNumberOfMessagesPublishedAnomalyAlarmConfig,
+  ): SnsNumberOfMessagesPublishedAnomalyAlarm {
+    return new SnsNumberOfMessagesPublishedAnomalyAlarm(this, 'NumberOfMessagesPublishedAnomalyAlarm', {
+      topic: this, ...props,
+    });
+  }
+
+  /** Creates the `NumberOfNotificationsDelivered` anomaly alarm. */
+  public alarmNumberOfNotificationsDeliveredAnomaly(
+    props?: SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig,
+  ): SnsNumberOfNotificationsDeliveredAnomalyAlarm {
+    return new SnsNumberOfNotificationsDeliveredAnomalyAlarm(this, 'NumberOfNotificationsDeliveredAnomalyAlarm', {
+      topic: this, ...props,
+    });
   }
 
   /**
