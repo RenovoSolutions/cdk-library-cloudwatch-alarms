@@ -35,7 +35,7 @@ If it's not shown it hasn't been worked on.
 | Service | Status | Notes |
 | --- | --- | --- |
 | S3 | - [x] 4xxErrors<br>- [x] 5xxErrors<br>- [ ] OperationsFailedReplication | Replication errors are difficult to set up in CDK at the moment due to rule properties being IResolvables and replication rules not being available on the L2 Bucket construct |
-| SQS | - [x] ApproximateAgeOfOldestMessage<br>- [x] ApproximateNumberOfMessagesNotVisible<br>- [x] ApproximateNumberOfMessagesVisible<br>- [x] NumberOfMessagesSent | - All alarms with the exception of number of messages sent require a user defined threshold because its very use-case specific.<br>- The Aspect only assigns DLQs of other SQS queues, lambda functions, and SNS topics the `ApproximateNumberOfMessagesVisible` alarm with a default threshold of 0, unless `dlqsGetFullRecommendedAlarms` is `true`, in which case they get the same alarms as other queues. DLQs that belong to a resource which isn't in the same scope as the Aspect is added to, won't be detected as DLQs and they will be treated as normal queues. |
+| SQS | - [x] ApproximateAgeOfOldestMessage<br>- [x] ApproximateNumberOfMessagesVisible (anomaly detection)<br>- [x] ApproximateNumberOfMessagesNotVisible<br>- [x] ApproximateNumberOfMessagesVisible<br>- [x] NumberOfMessagesSent | - Static alarms other than `NumberOfMessagesSent` require a user-defined threshold.<br>- The Aspect only assigns DLQs of other SQS queues, lambda functions, and SNS topics the `ApproximateNumberOfMessagesVisible` alarm with a default threshold of 1, unless `dlqsGetFullRecommendedAlarms` is `true`, in which case they get the same alarms as other queues. DLQs that belong to a resource which isn't in the same scope as the Aspect is added to, won't be detected as DLQs and they will be treated as normal queues. |
 | SNS | - [x] NumberOfMessagesPublished<br>- [x] NumberOfMessagesPublished (anomaly detection)<br>- [x] NumberOfNotificationsDelivered (anomaly detection)<br>- [x] NumberOfNotificationsDelivered<br>- [x] NumberOfNotificationsFailed<br>- [x] NumberOfNotificationsFilteredOut-InvalidAttributes<br>- [x] NumberOfNotificationsFilteredOut-InvalidMessageBody<br>- [x] NumberOfNotificationsRedrivenToDlq<br>- [x] NumberOfNotificationsFailedToRedriveToDlq<br>- [ ] SMSMonthToDateSpentUSD<br>- [ ] SMSSuccessRate | Some alarms require a threshold to be defined. SMS alarms are not implememented. |
 | EventBridge rules | - [x] FailedInvocations<br>- [x] InvocationsSentToDlq<br>- [x] ThrottledRules<br>- [x] IngestionToInvocationSuccessLatency<br>- [x] SuccessfulInvocationRate<br>- [x] TriggeredRules (anomaly detection)<br>- [x] IngestionToInvocationSuccessLatency (anomaly detection) | Uses the `AWS/Events` rule metrics on default and classic custom event buses. Fixed latency and success-rate alarms require thresholds. Anomaly alarms are included unless excluded. |
 | EventBridge Scheduler | - [x] TargetErrorThrottledCount<br>- [x] InvocationThrottleCount<br>- [x] InvocationDroppedCount<br>- [x] InvocationsFailedToBeSentToDeadLetterCount<br>- [x] InvocationAttemptCount (anomaly detection) | Uses `AWS/Scheduler` metrics per schedule group, not per schedule. Static alarms follow AWS recommended thresholds and evaluation windows. The invocation-volume anomaly alarm is included unless excluded. |
@@ -138,6 +138,24 @@ unpredictable batches are not reliable outage signals. Missing data defaults to
 additional monitoring cost and possible notifications. Custom bundle and Aspect
 names are prefixed with the topic name; individual alarms use the exact name.
 Use different custom names for different metrics on the same topic.
+
+The SQS bundle and Aspect include `ApproximateNumberOfMessagesVisibleAnomaly`
+alongside the existing static queue-depth and message-age alarms. It uses
+`Average` queue depth, with three of four five-minute periods above a band of two
+standard deviations. Queue depth is a gauge, so samples are not summed across
+the period. Use `alarmApproximateNumberOfMessagesVisibleAnomaly()` for an
+individual alarm, or exclude it using
+`SqsRecommendedAlarmsMetrics.APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE_ANOMALY`.
+Timing, band width, comparison, missing-data handling, and all three actions can
+be overridden per alarm. Missing data defaults to `MISSING`, not zero backlog.
+Normally empty queues, rare activity, and unpredictable batches can produce an
+unhelpful baseline; retain absolute backlog and processing-time limits.
+The Aspect's default DLQ handling still creates only the static visible-message
+alarm. Setting `dlqsGetFullRecommendedAlarms: true` explicitly opts DLQs into the
+full bundle, including this anomaly alarm unless excluded. One additional alarm
+per normal queue increases monitoring cost and possible notifications. Custom
+bundle and Aspect names are prefixed with the queue name; individual alarms use
+the exact name.
 
 Invalid evaluation windows are reported as CDK error annotations on the alarm
 instead of throwing during construction. The exported `validateTotalAlarmPeriod`

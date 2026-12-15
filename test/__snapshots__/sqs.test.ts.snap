@@ -135,6 +135,62 @@ exports[`AspectWithTreatMissingData 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "QueueSqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm77A1909A": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "QueueSqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarmBD7C07EE": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -349,6 +405,62 @@ exports[`DLQs get normal alarms when dlqsGetFullRecommendedAlarms is true 1`] = 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "Queue1SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm5D3ED421": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue11B0C5920",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue11B0C5920",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "Queue1SqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarm036998A4": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -521,6 +633,62 @@ exports[`DLQs get normal alarms when dlqsGetFullRecommendedAlarms is true 1`] = 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "Queue2SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarmBF22C4B9": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue26CB7866F",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue26CB7866F",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "Queue2SqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarmC65CF909": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -682,6 +850,62 @@ exports[`DLQs get normal alarms when dlqsGetFullRecommendedAlarms is true 1`] = 
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "dlq1SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarmB8BFB37E": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "dlq1AE1423FE",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "dlq1AE1423FE",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "dlq1SqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarm656E2F1F": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -840,6 +1064,62 @@ exports[`DLQs get normal alarms when dlqsGetFullRecommendedAlarms is true 1`] = 
         "Period": 60,
         "Statistic": "Maximum",
         "Threshold": 0,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "dlq2SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm228E89F6": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "dlq2F8ADABC8",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "dlq2F8ADABC8",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -1141,6 +1421,62 @@ exports[`DLQs get special alarms by default 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "Queue1SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm5D3ED421": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue11B0C5920",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue11B0C5920",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "Queue1SqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarm036998A4": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -1310,6 +1646,62 @@ exports[`DLQs get special alarms by default 1`] = `
         "Period": 60,
         "Statistic": "Maximum",
         "Threshold": 0,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "Queue2SqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarmBF22C4B9": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue26CB7866F",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue26CB7866F",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -1494,6 +1886,62 @@ exports[`DLQs get special alarms by default 1`] = `
         "Period": 60,
         "Statistic": "Maximum",
         "Threshold": 0,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SubscriptionQueueSqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm246DE13C": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "SubscriptionQueue3B4F110E",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "SubscriptionQueue3B4F110E",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -1924,6 +2372,62 @@ exports[`Snapshot 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "QueueSqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm77A1909A": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "QueueSqsRecommendedAlarmsFromAspectNumberOfMessagesSentAlarmBD7C07EE": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -2170,6 +2674,62 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "QueueSqsRecommendedAlarmsApproximateNumberOfMessagesVisibleAnomalyAlarmE202F2D2": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "QueueSqsRecommendedAlarmsNumberOfMessagesSentAlarm114DBFFD": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -2371,6 +2931,77 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
         "Period": 60,
         "Statistic": "Maximum",
         "Threshold": 0,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "sqsAlarmsApproximateNumberOfMessagesVisibleAnomalyAlarmE31A6DD5": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "InsufficientDataActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "TopicBFC7AF6E",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -2591,6 +3222,62 @@ exports[`SnapshotForBucketConstruct 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "QueueSqsRecommendedAlarmsApproximateNumberOfMessagesVisibleAnomalyAlarmE202F2D2": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "QueueSqsRecommendedAlarmsNumberOfMessagesSentAlarm114DBFFD": {
       "Properties": {
         "AlarmDescription": "This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.",
@@ -2751,6 +3438,62 @@ exports[`SnapshotWithExclusion 1`] = `
         "Period": 60,
         "Statistic": "Maximum",
         "Threshold": 0,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "QueueSqsRecommendedAlarmsFromAspectApproximateNumberOfMessagesVisibleAnomalyAlarm77A1909A": {
+      "Properties": {
+        "AlarmDescription": "Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "Queue4A7E3555",
+                  "QueueName",
+                ],
+              },
+              " - ApproximateNumberOfMessagesVisibleAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "GreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "QueueName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "Queue4A7E3555",
+                        "QueueName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "ApproximateNumberOfMessagesVisible",
+                "Namespace": "AWS/SQS",
+              },
+              "Period": 300,
+              "Stat": "Average",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
