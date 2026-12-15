@@ -583,7 +583,7 @@ const anomalyAlarmCases = [
     metric: applicationloadbalancerAlarms.ApplicationLoadBalancerRecommendedAlarmsMetrics.REQUEST_COUNT_ANOMALY,
     method: 'alarmRequestCountAnomaly',
     config: 'configRequestCountAnomalyAlarm',
-    statistic: 'Sum',
+    statistic: 'Average',
     comparisonOperator: 'LessThanLowerOrGreaterThanUpperThreshold',
     evaluationPeriods: 4,
     datapointsToAlarm: 3,

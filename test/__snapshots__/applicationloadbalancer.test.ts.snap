@@ -244,7 +244,7 @@ exports[`ApplicationLoadBalancerSnapshot 1`] = `
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsFromAspectALBRequestCountAnomaly4FDE3F2A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -288,7 +288,7 @@ exports[`ApplicationLoadBalancerSnapshot 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -1785,7 +1785,7 @@ exports[`ApplicationLoadBalancerSnapshotDefaultActionsInUse 1`] = `
             "Ref": "TopicBFC7AF6E",
           },
         ],
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -1834,7 +1834,7 @@ exports[`ApplicationLoadBalancerSnapshotDefaultActionsInUse 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -2139,7 +2139,7 @@ exports[`ApplicationLoadBalancerSnapshotWithExclusion 1`] = `
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsFromAspectALBRequestCountAnomaly4FDE3F2A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -2183,7 +2183,7 @@ exports[`ApplicationLoadBalancerSnapshotWithExclusion 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -3068,7 +3068,7 @@ exports[`AspectWithTreatMissingData 1`] = `
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsFromAspectALBRequestCountAnomaly4FDE3F2A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -3112,7 +3112,7 @@ exports[`AspectWithTreatMissingData 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -3997,7 +3997,7 @@ exports[`SnapshotForApplicationLoadBalancerConstruct 1`] = `
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsALBRequestCountAnomaly4AA2C63C": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -4041,7 +4041,7 @@ exports[`SnapshotForApplicationLoadBalancerConstruct 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -4926,7 +4926,7 @@ exports[`alarms can be applied individually to load balancers using extended con
     },
     "ALBRequestCountAnomalyAlarm9453ED0A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -4970,7 +4970,7 @@ exports[`alarms can be applied individually to load balancers using extended con
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -5863,7 +5863,7 @@ exports[`optional alarm configurations can be overwritten 1`] = `
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsFromAspectALBRequestCountAnomaly4FDE3F2A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -5907,7 +5907,7 @@ exports[`optional alarm configurations can be overwritten 1`] = `
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -6795,7 +6795,7 @@ exports[`stack should contain load balancer recommended alarms if recommended al
     },
     "ALBApplicationLoadBalancerRecommendedAlarmsFromAspectALBRequestCountAnomaly4FDE3F2A": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -6839,7 +6839,7 @@ exports[`stack should contain load balancer recommended alarms if recommended al
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },
@@ -7774,7 +7774,7 @@ exports[`when an resource is excluded from the aspect config it should not have 
     },
     "ALB2ApplicationLoadBalancerRecommendedAlarmsFromAspectALB2RequestCountAnomaly19BA84A4": {
       "Properties": {
-        "AlarmDescription": "Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.",
+        "AlarmDescription": "Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -7818,7 +7818,7 @@ exports[`when an resource is excluded from the aspect config it should not have 
                 "Namespace": "AWS/ApplicationELB",
               },
               "Period": 300,
-              "Stat": "Sum",
+              "Stat": "Average",
             },
             "ReturnData": true,
           },

@@ -61,9 +61,9 @@ The ALB bundle and Aspect include `TargetResponseTimeAnomaly` and
 individual constructs and methods on the extended `ApplicationLoadBalancer`.
 `TargetResponseTime` uses `Average` in seconds and detects increases above the
 expected band; it monitors baseline drift rather than a tail-latency SLA.
-`RequestCount` uses `Sum` and detects both drops and spikes. Its usefulness depends
-on a recognizable traffic baseline; missing metrics do not represent zero traffic,
-so use a canary for independent outage detection. Both default to five-minute
+`RequestCount` uses `Average` and compares against both anomaly-band limits.
+Missing metrics do not represent zero traffic, so use a canary for independent
+outage detection. Both default to five-minute
 periods and CDK's band width of two standard deviations. Latency requires two of
 three breaching periods; request
 volume requires three of four. Periods, timing, band width, comparison operators,

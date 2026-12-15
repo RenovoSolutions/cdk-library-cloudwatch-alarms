@@ -34,7 +34,7 @@ export enum ApplicationLoadBalancerRecommendedAlarmsMetrics {
    */
   TARGET_RESPONSE_TIME_ANOMALY = 'TargetResponseTimeAnomaly',
   /**
-   * Anomaly detection on request volume.
+   * Anomaly detection on `RequestCount`.
    */
   REQUEST_COUNT_ANOMALY = 'RequestCountAnomaly',
 }
@@ -515,7 +515,7 @@ export interface ApplicationLoadBalancerRequestCountAnomalyAlarmProps
   extends ApplicationLoadBalancerAlarmProps, ApplicationLoadBalancerRequestCountAnomalyAlarmConfig {}
 
 /**
- * Detects unexpected drops or spikes in ALB request volume using `RequestCount` and `Sum`.
+ * Detects deviations in ALB `RequestCount` using `Average` and both anomaly-band limits.
  *
  * Missing metrics are not zero traffic. Use a canary for independent outage detection,
  * and exclude this alarm where traffic has no useful baseline. Three of four five-minute
@@ -536,13 +536,13 @@ export class ApplicationLoadBalancerRequestCountAnomalyAlarm extends cloudwatch.
 
     super(scope, id, {
       alarmName,
-      metric: props.loadBalancer.metrics.requestCount({ period }),
+      metric: props.loadBalancer.metrics.requestCount({ period, statistic: 'Average' }),
       stdDevs: props.stdDevs,
       evaluationPeriods,
       datapointsToAlarm,
       treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
-      alarmDescription: props.alarmDescription ?? 'Detects unexpected changes in ALB request volume relative to its historical baseline. Review clients, routing, and target availability.',
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.',
     });
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
