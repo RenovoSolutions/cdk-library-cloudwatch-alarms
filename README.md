@@ -40,7 +40,7 @@ If it's not shown it hasn't been worked on.
 | EventBridge rules | - [x] FailedInvocations<br>- [x] InvocationsSentToDlq<br>- [x] ThrottledRules<br>- [x] IngestionToInvocationSuccessLatency<br>- [x] SuccessfulInvocationRate<br>- [x] TriggeredRules (anomaly detection)<br>- [x] IngestionToInvocationSuccessLatency (anomaly detection) | Uses the `AWS/Events` rule metrics on default and classic custom event buses. Fixed latency and success-rate alarms require thresholds. Anomaly alarms are included unless excluded. |
 | EventBridge Scheduler | - [x] TargetErrorThrottledCount<br>- [x] InvocationThrottleCount<br>- [x] InvocationDroppedCount<br>- [x] InvocationsFailedToBeSentToDeadLetterCount<br>- [x] InvocationAttemptCount (anomaly detection) | Uses `AWS/Scheduler` metrics per schedule group, not per schedule. Static alarms follow AWS recommended thresholds and evaluation windows. The invocation-volume anomaly alarm is included unless excluded. |
 | Lambda | - [ ] ClaimedAccountConcurrency<br>- [x] Errors<br>- [x] Throttles<br>- [x] Duration<br>- [x] Duration (anomaly detection)<br>- [x] ConcurrentExecutions<br>- [x] Invocations (anomaly detection) | ClaimedAccountConcurrency is account wide and one time so not covered by this library at this time. `Duration` (anomaly) coexists with the static `Duration` alarm. `Invocations` (anomaly) has no static counterpart in this library; it detects unexpected drops (e.g. a disabled trigger) or spikes (e.g. a retry storm) in invocation volume, catching partial drops in the average invocation rate, not a complete outage — Lambda publishes no `Invocations` data at zero traffic, so a full stop reads as missing data; pair it with a canary or an upstream trigger alarm to catch zero invocations. `Errors` and `Throttles` do not have anomaly variants: both are defect/event counters that should sit near zero, so a self-calibrating band risks quietly absorbing a creeping error or throttle rate instead of catching it. |
-| RDS | **For database & cluster instances**<br>- [x] CPUUtilization<br>- [x] DatabaseConnections<br>- [x] FreeableMemory<br>- [x] FreeLocalStorage<br>- [x] FreeStorageSpace<br>- [x] ReadLatency<br>- [x] WriteLatency<br>- [x] DBLoad<br><br>**For clusters**<br>- [x] AuroraVolumeBytesLeftTotal<br>- [x] AuroraBinlogReplicaLag<br>- [x] VolumeBytesUsed (anomaly detection) | Some alarms require a `threshold` to be defined. `AuroraVolumeBytesLeftTotal` and `AuroraBinlogReplicaLag` alarms are created only for Aurora MySQL clusters. `VolumeBytesUsed` is an anomaly detection alarm that flags abnormal growth of the cluster volume on both Aurora MySQL and PostgreSQL; it is not part of the AWS recommended alarms list but is included because static-threshold alarms cannot detect runaway storage growth on automatically-scaling Aurora volumes. |
+| RDS | **For database & cluster instances**<br>- [x] CPUUtilization<br>- [x] DatabaseConnections<br>- [x] FreeableMemory<br>- [x] FreeLocalStorage<br>- [x] FreeStorageSpace<br>- [x] ReadLatency<br>- [x] ReadLatency (anomaly detection)<br>- [x] WriteLatency<br>- [x] WriteLatency (anomaly detection)<br>- [x] DBLoad<br><br>**For clusters**<br>- [x] AuroraVolumeBytesLeftTotal<br>- [x] AuroraBinlogReplicaLag<br>- [x] VolumeBytesUsed (anomaly detection) | Some alarms require a `threshold` to be defined. `AuroraVolumeBytesLeftTotal` and `AuroraBinlogReplicaLag` alarms are created only for Aurora MySQL clusters. `VolumeBytesUsed` is an anomaly detection alarm that flags abnormal growth of the cluster volume on both Aurora MySQL and PostgreSQL; it is not part of the AWS recommended alarms list but is included because static-threshold alarms cannot detect runaway storage growth on automatically-scaling Aurora volumes. |
 | ECS | - [x] CPUUtilization<br>- [x] MemoryUtilization<br>- [x] EphemeralStorageUtilized<br>- [x] RunningTaskCount | The alarms are applied to `FargateService` constructs only. `EphemeralStorageUtilized` requires a `threshold` to be defined. |
 | EFS | - [x] PercentIOLimit<br>- [x] BurstCreditBalance | The alarms are applied to `FileSystem` constructs. |
 | ApiGateway | - [x] 4XXError<br>- [x] 4XXErrorRate<br>- [x] 5XXError<br>- [x] 5XXErrorRate<br>- [x] Latency<br>- [x] Latency (anomaly detection)<br>- [x] Count (anomaly detection)<br>- [x] IntegrationLatency (anomaly detection) | The alarms are applied to `RestApi` constructs only. Alarms are automatically created using the `ApiName` and `Stage` dimensions. To create Latency alarms using the `Resource` and `Method` dimensions, the corresponding properties must be explicitly specified. Anomaly detection alarms complement the static alarms: `Latency` (anomaly) coexists with the static `Latency` alarm; `Count` (anomaly) detects unexpected traffic drops; `IntegrationLatency` (anomaly) detects backend latency drift. The `Count` anomaly alarm detects partial drops in the average request rate, not a complete outage — API Gateway publishes no `Count` data at zero traffic, so a full outage reads as missing data; pair it with a static `Count` alarm or a canary to catch zero traffic. `4XXErrorRate` and `5XXErrorRate` monitor the same `4XXError`/`5XXError` metrics as their counterparts but with statistic `Average`, which CloudWatch documents as the fraction of requests in that error class (0.0–1.0) rather than an absolute count; unlike `4XXError`/`5XXError`, they are opt-in on the recommended-alarms construct/aspect and are only created when their config is supplied, since there is no sensible default fraction threshold. |
@@ -53,8 +53,58 @@ If it's not shown it hasn't been worked on.
 | ElastiCache | <br>- [x] DatabaseMemoryUsagePercentage<br>- [x] EngineCPUUtilization<br>- [x] ReplicationLag<br> | The alarms are applied to `CfnCacheCluster` and `CfnReplicationGroup` constructs. `DatabaseMemoryUsagePercentage` and `ReplicationLag` require a `threshold` to be defined. |
 | PrivateLink | **Endpoints**<br>- [x] PacketsDropped<br><br>**Endpoint Services**<br>- [x] RstPacketsSent<br> | The alarms are applied to `InterfaceVpcEndpoint` and `VpcEndpointService` constructs. Because these objects do not expose the attributes required by alarms, they cannot be implemented using the `Aspect`. In all cases, the `threshold` must be defined. |
 | VPN | <br>- [x] TunnelState<br><br> | The alarms are applied to `CfnVPNConnection` constructs. |
-| ELBv2 | **For ApplicationLoadBalancer**<br>- [x] RejectedConnectionCount<br>- [x] HTTPCode_ELB_4XX_Count<br>- [x] HTTPCode_ELB_5XX_Count<br>- [x] HTTPCode_Target_5XX_Count<br><br>**For ApplicationTargetGroup**<br>- [x] HealthyHostCount<br>- [x] UnHealthyHostCount<br><br>**For NetworkLoadBalancer**<br>- [x] TCP_ELB_Reset_Count<br>- [x] TCP_Target_Reset_Count<br><br>**For NetworkTargetGroup**<br>- [x] HealthyHostCount<br>- [x] UnHealthyHostCount | - For target groups, `HealthyHostCount` alarm triggers when count falls below threshold (default: 1) and `UnHealthyHostCount` alarm triggers when count exceeds threshold (default: 0). For load balancers, all alarms trigger when count exceeds threshold (default: 0).<br>- The `HTTPCode_ELB_4XX_Count` and `HTTPCode_ELB_5XX_Count` alarms are defined as anomaly detection alarms instead of flat counts, because there is normally a constant background of such errors. |
+| ELBv2 | **For ApplicationLoadBalancer**<br>- [x] RejectedConnectionCount<br>- [x] HTTPCode_ELB_4XX_Count<br>- [x] HTTPCode_ELB_5XX_Count<br>- [x] HTTPCode_Target_5XX_Count<br>- [x] TargetResponseTime (anomaly detection)<br>- [x] RequestCount (anomaly detection)<br><br>**For ApplicationTargetGroup**<br>- [x] HealthyHostCount<br>- [x] UnHealthyHostCount<br><br>**For NetworkLoadBalancer**<br>- [x] TCP_ELB_Reset_Count<br>- [x] TCP_Target_Reset_Count<br><br>**For NetworkTargetGroup**<br>- [x] HealthyHostCount<br>- [x] UnHealthyHostCount | - For target groups, `HealthyHostCount` alarm triggers when count falls below threshold (default: 1) and `UnHealthyHostCount` alarm triggers when count exceeds threshold (default: 0). For load balancers, fixed-count alarms trigger when count exceeds threshold (default: 0).<br>- The `HTTPCode_ELB_4XX_Count` and `HTTPCode_ELB_5XX_Count` alarms are defined as anomaly detection alarms instead of flat counts, because there is normally a constant background of such errors. |
 | DMS | **For ReplicationInstances**<br>- [x] CPUUtilization<br>- [x] FreeableMemory<br>- [x] FreeStorageSpace<br>- [x] WriteIOPS<br>- [x] SwapUsage<br><br>**For Replication Tasks**<br>- [x] CDCLatencySource<br>- [x] CDCLatencyTarget | The alarms are applied to `CfnReplicationInstance` and `CfnReplicationTask` constructs. Extended versions `ReplicationInstance` and `ReplicationTask` are also available with alarm helper methods.<br><br>**Replication Instance Notes:**<br>- `FreeableMemory` and `FreeStorageSpace` alarms require a `threshold` to be defined.<br>- `SwapUsage` alarm uses anomaly detection with a fixed 5-minute period (as required by AWS CloudWatch) to detect high swap usage that may indicate memory pressure or performance issues. By default, it triggers when swap usage exceeds the upper threshold of the anomaly detection band, but the `comparisonOperator` can be configured to detect other patterns.<br><br>**Replication Task Notes:**<br>- Alarms are created and validated based on the `migrationType` of the ReplicationTask. CDC-related alarms can only be created for `cdc` or `full-load-and-cdc` migration types.<br>- CDC latency alarms (`CDCLatencySource` and `CDCLatencyTarget`) default to detecting high latency issues (threshold: 300 seconds, comparison: GREATER_THAN_THRESHOLD) which can indicate replication lag or database performance problems.<br>- The `CDCLatencySource` alarm monitors the gap between the last event captured from the source endpoint and current system time, while `CDCLatencyTarget` monitors the gap between a change committed to the source and the same change committed to the target. |
+
+The ALB bundle and Aspect include `TargetResponseTimeAnomaly` and
+`RequestCountAnomaly` unless excluded with `excludeAlarms`. These also have
+individual constructs and methods on the extended `ApplicationLoadBalancer`.
+`TargetResponseTime` uses `Average` in seconds and detects increases above the
+expected band; it monitors baseline drift rather than a tail-latency SLA.
+`RequestCount` uses `Average` and compares against both anomaly-band limits.
+Missing metrics do not represent zero traffic, so use a canary for independent
+outage detection. Both default to five-minute
+periods and CDK's band width of two standard deviations. Latency requires two of
+three breaching periods; request
+volume requires three of four. Periods, timing, band width, comparison operators,
+missing-data treatment, and actions are configurable. Per-alarm actions and
+missing-data settings override the bundle defaults. These metrics have no static
+alarm counterpart in this library. Breaching counts default independently of
+`evaluationPeriods`; configure both values when changing the evaluation window.
+Bundles and Aspects prefix custom names with the load balancer name to
+distinguish the same metric across resources; use different custom names for
+different metrics on one resource. Individual alarms use the exact supplied name.
+The recommended bundle
+adds two alarms per load balancer, increasing monitoring cost and potential
+notification volume.
+
+The latency and traffic defaults follow the library's existing anomaly patterns.
+[AWS recommends M less than N](https://aws.amazon.com/blogs/mt/elevating-your-aws-observability-unlocking-the-power-of-amazon-cloudwatch-alarms/)
+to accommodate delayed metric publication. The five-minute periods smooth
+short-lived changes; their nominal windows are 15 minutes for latency and 20 for
+traffic, so these are baseline-drift alarms. Tune the band width against normal
+variation and known incidents before relying on their sensitivity in production.
+
+The RDS instance bundle and both the instance and Aurora Aspects also include
+`ReadLatencyAnomaly` and `WriteLatencyAnomaly`, unless excluded. Aurora receives
+one pair per writer/reader instance, using `DBInstanceIdentifier`. These use
+`Average` over the reported latency samples in seconds to detect baseline drift;
+the existing static latency alarms continue to enforce absolute thresholds. Each
+new alarm defaults to two of three five-minute periods above a band of two
+standard deviations. Timing, band width, comparison operators, missing-data
+treatment, and all three actions can be configured per alarm, overriding bundle
+defaults. Individual constructs accept an instance or its identifier; an explicit
+identifier takes precedence when both are provided. The extended
+`DatabaseInstance` exposes `alarmReadLatencyAnomaly()` and
+`alarmWriteLatencyAnomaly()` methods. The breaching count defaults to two
+independently of `evaluationPeriods`. These alarms preserve bundle missing-data
+settings when an individual setting is `undefined`. Bundles and Aspects prefix
+custom alarm names with the instance identifier, including each Aurora writer and
+reader; individual alarms use the
+exact name supplied. This adds two alarms per database instance. The static
+latency alarms monitor `p90` against absolute thresholds using five consecutive
+one-minute periods; the new `Average` anomalies complement them by monitoring
+baseline drift over a nominal 15-minute window.
 
 ### Aspects
 
