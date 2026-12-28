@@ -117,8 +117,6 @@ export class EcsServiceCpuUtilizationAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high CPU utilization for the ECS service.'
     + ' Consistent high CPU utilization can indicate a resource bottleneck or application performance problems.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.service.metricCpuUtilization({
@@ -131,6 +129,8 @@ export class EcsServiceCpuUtilizationAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -203,8 +203,6 @@ export class EcsServiceMemoryUtilizationAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect high memory utilization for the ECS service.'
     + ' Consistent high memory utilization can indicate a resource bottleneck or application performance problems.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.service.metricMemoryUtilization({
@@ -217,6 +215,8 @@ export class EcsServiceMemoryUtilizationAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -290,8 +290,6 @@ export class EcsServiceEphemeralStorageUtilizedAlarm extends cloudwatch.Alarm {
       + ' Fargate cluster. Consistent high ephemeral storage utilized can indicate that the disk is full and it might lead'
       + '  to failure of the container.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -311,6 +309,8 @@ export class EcsServiceEphemeralStorageUtilizedAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -384,8 +384,6 @@ export class EcsServiceRunningTaskCountAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect whether the number of running tasks'
       + ' are too low. A consistent low running task count can indicate ECS service deployment or performance issues.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -405,6 +403,8 @@ export class EcsServiceRunningTaskCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

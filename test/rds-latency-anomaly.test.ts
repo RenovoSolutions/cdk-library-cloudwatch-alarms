@@ -10,7 +10,7 @@ import {
   aws_rds as rds,
   aws_sns as sns,
 } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import { matchesAnomalyMetric } from './anomaly-test-helpers';
 import * as alarms from '../src/rds';
 
@@ -222,7 +222,8 @@ test('Aurora forwards latency anomaly settings and default actions to each write
 test.each(cases)('$metricName anomaly validates the instance identifier and evaluation window', ({ Alarm }) => {
   const stack = new Stack();
   expect(() => new Alarm(stack, 'MissingInstance', {})).toThrow('Either instanceIdentifier or databaseInstance must be specified.');
-  expect(() => new Alarm(stack, 'LongWindow', { instanceIdentifier: 'database', period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('exceeds one day');
+  new Alarm(stack, 'LongWindow', { instanceIdentifier: 'database', period: Duration.minutes(30), evaluationPeriods: 49 });
+  Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 });
 
 test.each(cases)('$metricName anomaly keeps its default breaching count when the evaluation window changes', ({ Alarm }) => {

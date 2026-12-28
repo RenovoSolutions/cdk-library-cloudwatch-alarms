@@ -65,17 +65,17 @@
     },
     {
       "name": "jsii-rosetta",
-      "version": "^6.0",
+      "version": "~6.0",
       "type": "build"
     },
     {
       "name": "jsii",
-      "version": "^6.0",
+      "version": "~6.0",
       "type": "build"
     },
     {
       "name": "projen",
-      "version": "0.104.4",
+      "version": "0.105.43",
       "type": "build"
     },
     {
@@ -92,12 +92,12 @@
     },
     {
       "name": "aws-cdk-lib",
-      "version": "^2.267.0",
+      "version": "^2.279.0",
       "type": "peer"
     },
     {
       "name": "constructs",
-      "version": "^10.6.0",
+      "version": "^10.8.1",
       "type": "peer"
     }
   ],

@@ -185,7 +185,6 @@ export class RdsInstanceCpuUtilizationAlarm extends cloudwatch.Alarm {
     + 'prevent very high response time and time-outs. If you want to check micro-bursting '
     + 'of CPU utilization you can set a lower alarm evaluation time.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -206,6 +205,8 @@ export class RdsInstanceCpuUtilizationAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -280,7 +281,6 @@ export class RdsInstanceDatabaseConnectionsAlarm extends cloudwatch.Alarm {
       + ' the maximum number of DB connections is reached. This alarm is not recommended if you frequently change DB'
       + ' instance class, because doing so changes the memory and default maximum number of connections.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -301,6 +301,8 @@ export class RdsInstanceDatabaseConnectionsAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -373,7 +375,6 @@ export class RdsInstanceFreeableMemoryAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to help prevent running'
         + ' out of memory which can result in rejected connections.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -394,6 +395,8 @@ export class RdsInstanceFreeableMemoryAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -470,7 +473,6 @@ export class RdsInstanceFreeLocalStorageAlarm extends cloudwatch.Alarm {
       + ' capacity when you store non-persistent data, such as temporary table and log files, in the local storage. This'
       + ' alarm can prevent an out-of-space error that occurs when your DB instance runs out of local storage.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -491,6 +493,8 @@ export class RdsInstanceFreeLocalStorageAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -564,7 +568,6 @@ export class RdsInstanceFreeStorageSpaceAlarm extends cloudwatch.Alarm {
       + ' that occurs when your database instance runs out of storage. We do not recommend using this alarm if you have storage'
       + ' auto scaling enabled, or if you frequently change the storage capacity of the database instance.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -585,6 +588,8 @@ export class RdsInstanceFreeStorageSpaceAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -659,7 +664,6 @@ export class RdsInstanceReadLatencyAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm helps to monitor high read latency. Database disks'
       + ' normally have a low read/write latency, but they can have issues that can cause high latency operations.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -680,6 +684,8 @@ export class RdsInstanceReadLatencyAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -755,7 +761,6 @@ export class RdsInstanceWriteLatencyAlarm extends cloudwatch.Alarm {
         + ' Although database disks typically have low read/write latency, they may experience problems'
         + ' that cause high latency operations. Monitoring this will assure you the disk latency is as low as expected.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -776,6 +781,8 @@ export class RdsInstanceWriteLatencyAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -858,7 +865,6 @@ export class RdsInstanceReadLatencyAnomalyAlarm extends cloudwatch.AnomalyDetect
     const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
     const datapointsToAlarm = props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS_TO_ALARM;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -876,6 +882,8 @@ export class RdsInstanceReadLatencyAnomalyAlarm extends cloudwatch.AnomalyDetect
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unusually high RDS disk read latency relative to its historical baseline. Review I/O demand and storage performance.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -913,7 +921,6 @@ export class RdsInstanceWriteLatencyAnomalyAlarm extends cloudwatch.AnomalyDetec
     const period = props.period ?? DEFAULT_LATENCY_ANOMALY_PERIOD;
     const evaluationPeriods = props.evaluationPeriods ?? DEFAULT_LATENCY_ANOMALY_EVALUATION_PERIODS;
     const datapointsToAlarm = props.datapointsToAlarm ?? DEFAULT_LATENCY_ANOMALY_DATAPOINTS_TO_ALARM;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -931,6 +938,8 @@ export class RdsInstanceWriteLatencyAnomalyAlarm extends cloudwatch.AnomalyDetec
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects unusually high RDS disk write latency relative to its historical baseline. Review I/O demand and storage performance.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1003,7 +1012,6 @@ export class RdsInstanceDbLoadAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect a high DB load. High DB load'
       + ' can cause performance issues in the DB instance. This alarm is not applicable to serverless DB instances.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -1024,6 +1032,8 @@ export class RdsInstanceDbLoadAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1084,7 +1094,6 @@ export class RdsReadReplicaLagAlarm extends cloudwatch.Alarm {
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm detects an RDS read replica falling behind its source.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -1105,6 +1114,8 @@ export class RdsReadReplicaLagAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1159,7 +1170,6 @@ export class RdsReadReplicaLagUnavailableAlarm extends cloudwatch.Alarm {
     const evaluationPeriods = props.evaluationPeriods ?? 120;
     const datapointsToAlarm = props.datapointsToAlarm ?? 108;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -1178,6 +1188,8 @@ export class RdsReadReplicaLagUnavailableAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects sustained negative RDS read-replica lag (ReplicaLag < 0). Check the replica replication status.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1237,7 +1249,6 @@ export class RdsReadReplicaLagAnomalyAlarm extends cloudwatch.AnomalyDetectionAl
     const comparisonOperator = props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD;
     const alarmDescription = props.alarmDescription ?? 'This alarm detects unusually high RDS read-replica lag.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     validateInstanceIdentifier(props);
 
     super(scope, id, {
@@ -1258,6 +1269,8 @@ export class RdsReadReplicaLagAnomalyAlarm extends cloudwatch.AnomalyDetectionAl
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1334,7 +1347,6 @@ export class RdsAuroraVolumeBytesLeftTotalAlarm extends cloudwatch.Alarm {
     + ' cluster is to the volume size limit. This alarm can prevent an out-of-space error that'
     + ' occurs when your cluster runs out of space. This alarm is recommended only for Aurora MySQL.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
     if (!props.threshold) {
       throw new Error(`The threshold must be specified for ${RdsRecommendedAlarmsMetrics.AURORA_VOLUME_BYTES_LEFT_TOTAL} alarm.`);
     }
@@ -1357,6 +1369,8 @@ export class RdsAuroraVolumeBytesLeftTotalAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1431,8 +1445,6 @@ export class RdsAuroraBinLogReplicationLagAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect whether the writer instance '
       + 'is in an error state and can\'t replicate the source. This alarm is recommended only for Aurora MySQL.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -1452,6 +1464,8 @@ export class RdsAuroraBinLogReplicationLagAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -1536,8 +1550,6 @@ export class RdsAuroraVolumeBytesUsedAlarm extends cloudwatch.AnomalyDetectionAl
       + ' by the Aurora cluster volume, which can indicate runaway storage usage (e.g. missing autovacuum, bloat, or a'
       + ' misbehaving ingest path) that would otherwise go unnoticed because Aurora storage grows automatically.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.databaseCluster.metricVolumeBytesUsed({
@@ -1550,6 +1562,8 @@ export class RdsAuroraVolumeBytesUsedAlarm extends cloudwatch.AnomalyDetectionAl
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

@@ -100,8 +100,6 @@ export class S3Bucket4xxErrorsAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -126,6 +124,8 @@ export class S3Bucket4xxErrorsAlarm extends cloudwatch.Alarm {
       + 'Error Code. To understand more about the error code, see Error Responses '
       + '(https://docs.aws.amazon.com/AmazonS3/latest/API/ErrorResponses.html).',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -180,8 +180,6 @@ export class S3Bucket5xxErrorsAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -206,6 +204,8 @@ export class S3Bucket5xxErrorsAlarm extends cloudwatch.Alarm {
         + '(https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-design-patterns.html#optimizing-performance-timeouts-retries). '
         + 'Errors might also be caused by an the issue with S3, check AWS service health dashboard for the status of Amazon S3 in your Region.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

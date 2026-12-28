@@ -35,16 +35,16 @@ If it's not shown it hasn't been worked on.
 | Service | Status | Notes |
 | --- | --- | --- |
 | S3 | - [x] 4xxErrors<br>- [x] 5xxErrors<br>- [ ] OperationsFailedReplication | Replication errors are difficult to set up in CDK at the moment due to rule properties being IResolvables and replication rules not being available on the L2 Bucket construct |
-| SQS | - [x] ApproximateAgeOfOldestMessage<br>- [x] ApproximateNumberOfMessagesNotVisible<br>- [x] ApproximateNumberOfMessagesVisible<br>- [x] NumberOfMessagesSent | - All alarms with the exception of number of messages sent require a user defined threshold because its very use-case specific.<br>- The Aspect only assigns DLQs of other SQS queues, lambda functions, and SNS topics the `ApproximateNumberOfMessagesVisible` alarm with a default threshold of 0, unless `dlqsGetFullRecommendedAlarms` is `true`, in which case they get the same alarms as other queues. DLQs that belong to a resource which isn't in the same scope as the Aspect is added to, won't be detected as DLQs and they will be treated as normal queues. |
-| SNS | - [x] NumberOfMessagesPublished<br>- [x] NumberOfNotificationsDelivered<br>- [x] NumberOfNotificationsFailed<br>- [x] NumberOfNotificationsFilteredOut-InvalidAttributes<br>- [x] NumberOfNotificationsFilteredOut-InvalidMessageBody<br>- [x] NumberOfNotificationsRedrivenToDlq<br>- [x] NumberOfNotificationsFailedToRedriveToDlq<br>- [ ] SMSMonthToDateSpentUSD<br>- [ ] SMSSuccessRate | Some alarms require a threshold to be defined. SMS alarms are not implememented. |
+| SQS | - [x] ApproximateAgeOfOldestMessage<br>- [x] ApproximateNumberOfMessagesVisible (anomaly detection)<br>- [x] ApproximateNumberOfMessagesNotVisible<br>- [x] ApproximateNumberOfMessagesVisible<br>- [x] NumberOfMessagesSent | - Static alarms other than `NumberOfMessagesSent` require a user-defined threshold.<br>- The Aspect only assigns DLQs of other SQS queues, lambda functions, and SNS topics the `ApproximateNumberOfMessagesVisible` alarm with a default threshold of 1, unless `dlqsGetFullRecommendedAlarms` is `true`, in which case they get the same alarms as other queues. DLQs that belong to a resource which isn't in the same scope as the Aspect is added to, won't be detected as DLQs and they will be treated as normal queues. |
+| SNS | - [x] NumberOfMessagesPublished<br>- [x] NumberOfMessagesPublished (anomaly detection)<br>- [x] NumberOfNotificationsDelivered (anomaly detection)<br>- [x] NumberOfNotificationsDelivered<br>- [x] NumberOfNotificationsFailed<br>- [x] NumberOfNotificationsFilteredOut-InvalidAttributes<br>- [x] NumberOfNotificationsFilteredOut-InvalidMessageBody<br>- [x] NumberOfNotificationsRedrivenToDlq<br>- [x] NumberOfNotificationsFailedToRedriveToDlq<br>- [ ] SMSMonthToDateSpentUSD<br>- [ ] SMSSuccessRate | Some alarms require a threshold to be defined. SMS alarms are not implememented. |
 | EventBridge rules | - [x] FailedInvocations<br>- [x] InvocationsSentToDlq<br>- [x] ThrottledRules<br>- [x] IngestionToInvocationSuccessLatency<br>- [x] SuccessfulInvocationRate<br>- [x] TriggeredRules (anomaly detection)<br>- [x] IngestionToInvocationSuccessLatency (anomaly detection) | Uses the `AWS/Events` rule metrics on default and classic custom event buses. Fixed latency and success-rate alarms require thresholds. Anomaly alarms are included unless excluded. |
 | EventBridge Scheduler | - [x] TargetErrorThrottledCount<br>- [x] InvocationThrottleCount<br>- [x] InvocationDroppedCount<br>- [x] InvocationsFailedToBeSentToDeadLetterCount<br>- [x] InvocationAttemptCount (anomaly detection) | Uses `AWS/Scheduler` metrics per schedule group, not per schedule. Static alarms follow AWS recommended thresholds and evaluation windows. The invocation-volume anomaly alarm is included unless excluded. |
-| Lambda | - [ ] ClaimedAccountConcurrency<br>- [x] Errors<br>- [x] Throttles<br>- [x] Duration<br>- [x] Duration (anomaly detection)<br>- [x] ConcurrentExecutions<br>- [x] Invocations (anomaly detection) | ClaimedAccountConcurrency is account wide and one time so not covered by this library at this time. `Duration` (anomaly) coexists with the static `Duration` alarm. `Invocations` (anomaly) has no static counterpart in this library; it detects unexpected drops (e.g. a disabled trigger) or spikes (e.g. a retry storm) in invocation volume, catching partial drops in the average invocation rate, not a complete outage — Lambda publishes no `Invocations` data at zero traffic, so a full stop reads as missing data; pair it with a canary or an upstream trigger alarm to catch zero invocations. `Errors` and `Throttles` do not have anomaly variants: both are defect/event counters that should sit near zero, so a self-calibrating band risks quietly absorbing a creeping error or throttle rate instead of catching it. |
+| Lambda | - [ ] ClaimedAccountConcurrency<br>- [x] Errors<br>- [x] Throttles<br>- [x] Duration<br>- [x] Duration (anomaly detection)<br>- [x] ConcurrentExecutions<br>- [x] Invocations (anomaly detection) | ClaimedAccountConcurrency is account wide and one time so not covered by this library at this time. `Duration` (anomaly) coexists with the static `Duration` alarm. `Invocations` (anomaly) has no static counterpart in this library; it detects unexpected drops (e.g. a disabled trigger) or spikes (e.g. a retry storm) in invocation volume, catching partial drops in invocation volume, not a complete outage — Lambda publishes no `Invocations` data at zero traffic, so a full stop reads as missing data; pair it with a canary or an upstream trigger alarm to catch zero invocations. `Errors` and `Throttles` do not have anomaly variants: both are defect/event counters that should sit near zero, so a self-calibrating band risks quietly absorbing a creeping error or throttle rate instead of catching it. |
 | RDS | **For database & cluster instances**<br>- [x] CPUUtilization<br>- [x] DatabaseConnections<br>- [x] FreeableMemory<br>- [x] FreeLocalStorage<br>- [x] FreeStorageSpace<br>- [x] ReadLatency<br>- [x] ReadLatency (anomaly detection)<br>- [x] WriteLatency<br>- [x] WriteLatency (anomaly detection)<br>- [x] DBLoad<br><br>**For clusters**<br>- [x] AuroraVolumeBytesLeftTotal<br>- [x] AuroraBinlogReplicaLag<br>- [x] VolumeBytesUsed (anomaly detection) | Some alarms require a `threshold` to be defined. `AuroraVolumeBytesLeftTotal` and `AuroraBinlogReplicaLag` alarms are created only for Aurora MySQL clusters. `VolumeBytesUsed` is an anomaly detection alarm that flags abnormal growth of the cluster volume on both Aurora MySQL and PostgreSQL; it is not part of the AWS recommended alarms list but is included because static-threshold alarms cannot detect runaway storage growth on automatically-scaling Aurora volumes. |
 | ECS | - [x] CPUUtilization<br>- [x] MemoryUtilization<br>- [x] EphemeralStorageUtilized<br>- [x] RunningTaskCount | The alarms are applied to `FargateService` constructs only. `EphemeralStorageUtilized` requires a `threshold` to be defined. |
 | EFS | - [x] PercentIOLimit<br>- [x] BurstCreditBalance | The alarms are applied to `FileSystem` constructs. |
-| ApiGateway | - [x] 4XXError<br>- [x] 4XXErrorRate<br>- [x] 5XXError<br>- [x] 5XXErrorRate<br>- [x] Latency<br>- [x] Latency (anomaly detection)<br>- [x] Count (anomaly detection)<br>- [x] IntegrationLatency (anomaly detection) | The alarms are applied to `RestApi` constructs only. Alarms are automatically created using the `ApiName` and `Stage` dimensions. To create Latency alarms using the `Resource` and `Method` dimensions, the corresponding properties must be explicitly specified. Anomaly detection alarms complement the static alarms: `Latency` (anomaly) coexists with the static `Latency` alarm; `Count` (anomaly) detects unexpected traffic drops; `IntegrationLatency` (anomaly) detects backend latency drift. The `Count` anomaly alarm detects partial drops in the average request rate, not a complete outage — API Gateway publishes no `Count` data at zero traffic, so a full outage reads as missing data; pair it with a static `Count` alarm or a canary to catch zero traffic. `4XXErrorRate` and `5XXErrorRate` monitor the same `4XXError`/`5XXError` metrics as their counterparts but with statistic `Average`, which CloudWatch documents as the fraction of requests in that error class (0.0–1.0) rather than an absolute count; unlike `4XXError`/`5XXError`, they are opt-in on the recommended-alarms construct/aspect and are only created when their config is supplied, since there is no sensible default fraction threshold. |
-| CloudFront | - [x] 5xxErrorRate<br>- [x] OriginLatency<br>- [x] FunctionValidationErrors<br>- [x] FunctionExecutionErrors<br>- [x] FunctionThrottles | The alarms are applied to `Distribution` constructs only. Both `5xxErrorRate` and `OriginLatency` require a `threshold` to be defined. To create `Function` level alarms using the `FunctionName` dimension, the corresponding properties must be explicitly specified. |
+| ApiGateway | - [x] 4XXError<br>- [x] 4XXErrorRate<br>- [x] 5XXError<br>- [x] 5XXErrorRate<br>- [x] Latency<br>- [x] Latency (anomaly detection)<br>- [x] Count (anomaly detection)<br>- [x] IntegrationLatency (anomaly detection) | The alarms are applied to `RestApi` constructs only. Alarms are automatically created using the `ApiName` and `Stage` dimensions. To create Latency alarms using the `Resource` and `Method` dimensions, the corresponding properties must be explicitly specified. Anomaly detection alarms complement the static alarms: `Latency` (anomaly) coexists with the static `Latency` alarm; `Count` (anomaly) detects unexpected traffic drops; `IntegrationLatency` (anomaly) detects backend latency drift. The `Count` anomaly alarm detects partial drops in request volume, not a complete outage — API Gateway publishes no `Count` data at zero traffic, so a full outage reads as missing data; pair it with a static `Count` alarm or a canary to catch zero traffic. `4XXErrorRate` and `5XXErrorRate` monitor the same `4XXError`/`5XXError` metrics as their counterparts but with statistic `Average`, which CloudWatch documents as the fraction of requests in that error class (0.0–1.0) rather than an absolute count; unlike `4XXError`/`5XXError`, they are opt-in on the recommended-alarms construct/aspect and are only created when their config is supplied, since there is no sensible default fraction threshold. |
+| CloudFront | - [x] 5xxErrorRate<br>- [x] OriginLatency<br>- [x] OriginLatency (anomaly detection)<br>- [x] Requests (anomaly detection)<br>- [x] FunctionValidationErrors<br>- [x] FunctionExecutionErrors<br>- [x] FunctionThrottles | The alarms are applied to `Distribution` constructs only. The static `5xxErrorRate` and `OriginLatency` alarms require a `threshold` to be defined. To create `Function` level alarms using the `FunctionName` dimension, the corresponding properties must be explicitly specified. |
 | Cloud WAN | - [x] PacketDropCountNoRoute<br>- [x] PacketDropCountBlackhole | Attachment alarms use `AWS/Network Manager` (with a space) with `CoreNetwork` and `Attachment` dimensions, whose values are the bare IDs (`core-network-...`, `attachment-...`). Both require a `threshold`. No Aspect is provided: create the alarms and their actions in the Region where Cloud WAN publishes metrics (`us-west-2` for commercial Regions), and pass IDs of resources in another Region as literal strings. |
 | DynamoDB | **Mandatory alarms**<br>- [x] ReadThrottleEvents<br>- [x] SystemErrors<br>- [x] WriteThrottleEvents<br><br>**Replication alarms (optional)**<br>- [x] AgeOfOldestUnreplicatedRecord<br>- [x] FailedToReplicateRecordCount<br>- [x] ThrottledPutRecordCount | The Aspect supports owned `Table` and `TableV2` constructs. Individual alarms and the bundle accept `ITable`, including imported tables. All the mandatory alarms require a `threshold` to be defined.<br>Replication alarms are created only if the corresponding configuration is specified. Each replication alarm has a default `DelegatedOperation` dimension value:<br>- AgeOfOldestUnreplicatedRecord: `StreamRecords`<br>- FailedToReplicateRecordCount: `StreamRecords`<br>- ThrottledPutRecordCount: `PutItem` |
 | EC2 | <br>- [x] CPUUtilization<br>- [x] StatusCheckFailed<br><br> | The alarms are applied to `Instance` constructs. |
@@ -61,7 +61,7 @@ The ALB bundle and Aspect include `TargetResponseTimeAnomaly` and
 individual constructs and methods on the extended `ApplicationLoadBalancer`.
 `TargetResponseTime` uses `Average` in seconds and detects increases above the
 expected band; it monitors baseline drift rather than a tail-latency SLA.
-`RequestCount` uses `Average` and compares against both anomaly-band limits.
+`RequestCount` uses `Sum` and compares against both anomaly-band limits.
 Missing metrics do not represent zero traffic, so use a canary for independent
 outage detection. Both default to five-minute
 periods and CDK's band width of two standard deviations. Latency requires two of
@@ -105,6 +105,80 @@ exact name supplied. This adds two alarms per database instance. The static
 latency alarms monitor `p90` against absolute thresholds using five consecutive
 one-minute periods; the new `Average` anomalies complement them by monitoring
 baseline drift over a nominal 15-minute window.
+
+The CloudFront bundle and Aspect enable `OriginLatencyAnomaly` only when
+`configOriginLatencyAnomalyAlarm` is supplied (use `{}` for defaults).
+`excludeAlarms` takes precedence over this configuration.
+It uses `p90` first-byte latency in milliseconds, with two of three five-minute
+periods above a band of two standard deviations. Enable
+`publishAdditionalMetrics: true` in the distribution configuration and create the
+alarm in `us-east-1`; its metric includes `DistributionId` and `Region: Global`.
+The distribution helper is `alarmOriginLatencyAnomaly()`. Per-alarm settings can
+override the period, band width, evaluation counts, comparison, missing-data
+policy, and all three actions. CloudWatch evaluates low-sample percentiles by
+default; set `evaluateLowSampleCountPercentile: 'ignore'` to retain the alarm state
+until enough samples exist. Missing origin samples use `MISSING` by default and
+do not indicate zero latency. The existing static `OriginLatency` alarm remains
+available for an absolute latency limit. Enabling additional metrics and adding
+one alarm per distribution increases monitoring cost. Custom bundle and Aspect
+names are prefixed with the distribution ID; individual alarms use the exact name.
+
+CloudFront also offers `RequestsAnomaly`, enabled in bundles and Aspects with
+`configRequestsAnomalyAlarm: {}` or individually with `alarmRequestsAnomaly()`.
+It uses `Sum` to measure total viewer requests in each period. Three of
+four five-minute periods must fall outside a band of two standard deviations.
+Both spikes and drops are detected by default; the comparison operator is
+configurable. The alarm requires a `us-east-1` stack and `DistributionId` plus
+`Region: Global` dimensions, but does not require additional metrics. Missing
+samples use `MISSING`, so it does not replace an independent availability check.
+Timing, band width, evaluation counts, actions, missing-data handling, and names
+are configurable. Bundle and Aspect custom names are prefixed with the
+distribution ID; individual names are used exactly. Each enabled anomaly adds
+one alarm and its monitoring cost.
+
+The SNS bundle and Aspect include `NumberOfMessagesPublishedAnomaly` by default.
+`NumberOfNotificationsDeliveredAnomaly` is opt-in: supply
+`configNumberOfNotificationsDeliveredAnomalyAlarm: {}` to enable it with
+defaults. `excludeAlarms` takes precedence over that configuration. These
+complement the existing static volume, failure, and DLQ alarms. They use `Sum`
+to measure total published messages or delivered notifications per period, with
+three of four five-minute periods outside a band of two standard deviations.
+Select the lower-band comparison for drops only. All timing, comparison,
+band-width, missing-data, and action settings can be overridden per alarm. The
+topic helpers are `alarmNumberOfMessagesPublishedAnomaly()` and
+`alarmNumberOfNotificationsDeliveredAnomaly()`. Exclude either with the
+corresponding `NUMBER_OF_MESSAGES_PUBLISHED_ANOMALY` or
+`NUMBER_OF_NOTIFICATIONS_DELIVERED_ANOMALY` enum entry. Use these alarms only
+where traffic has a useful baseline; idle topics, long missing-data gaps, and
+unpredictable batches are not reliable outage signals. Missing data defaults to
+`MISSING` and is not converted to zero. Bundles add one anomaly alarm per topic,
+plus a second when delivery monitoring is enabled, with additional monitoring
+cost and possible notifications. Custom bundle and Aspect names are prefixed
+with the topic name; individual alarms use the exact name. Use different custom
+names for different metrics on the same topic.
+
+The SQS bundle and Aspect include `ApproximateNumberOfMessagesVisibleAnomaly`
+alongside the existing static queue-depth and message-age alarms. It uses
+`Average` queue depth, with three of four five-minute periods above a band of two
+standard deviations. Queue depth is a gauge, so samples are not summed across
+the period. Use `alarmApproximateNumberOfMessagesVisibleAnomaly()` for an
+individual alarm, or exclude it using
+`SqsRecommendedAlarmsMetrics.APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE_ANOMALY`.
+Timing, band width, comparison, missing-data handling, and all three actions can
+be overridden per alarm. Missing data defaults to `MISSING`, not zero backlog.
+Normally empty queues, rare activity, and unpredictable batches can produce an
+unhelpful baseline; retain absolute backlog and processing-time limits.
+The Aspect's default DLQ handling still creates only the static visible-message
+alarm. Setting `dlqsGetFullRecommendedAlarms: true` explicitly opts DLQs into the
+full bundle, including this anomaly alarm unless excluded. One additional alarm
+per normal queue increases monitoring cost and possible notifications. Custom
+bundle and Aspect names are prefixed with the queue name; individual alarms use
+the exact name.
+
+Invalid evaluation windows are reported as CDK error annotations on the alarm
+instead of throwing during construction. The exported `validateTotalAlarmPeriod`
+helper now takes the alarm construct as its third argument instead of an alarm
+name.
 
 ### Aspects
 

@@ -9,7 +9,7 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import { IConstruct, Construct } from 'constructs';
-import { AlarmBaseProps, validateTotalAlarmPeriod } from './common';
+import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
 
 /**
  * The recommended metrics for SQS queue alarms.
@@ -18,6 +18,8 @@ export enum SqsRecommendedAlarmsMetrics {
   APPROXIMATE_AGE_OF_OLDEST_MESSAGE = 'ApproximateAgeOfOldestMessage',
   APPROXIMATE_NUMBER_OF_MESSAGES_NOT_VISIBLE = 'ApproximateNumberOfMessagesNotVisible',
   APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE = 'ApproximateNumberOfMessagesVisible',
+  /** Anomaly detection on the visible-message backlog. */
+  APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE_ANOMALY = 'ApproximateNumberOfMessagesVisibleAnomaly',
   NUMBER_OF_MESSAGES_SENT = 'NumberOfMessagesSent',
 }
 
@@ -102,8 +104,6 @@ export class SqsApproximateAgeOfOldestMessageAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateAgeOfOldestMessage({
@@ -121,6 +121,8 @@ export class SqsApproximateAgeOfOldestMessageAlarm extends cloudwatch.Alarm {
         + 'how quickly messages are being processed. To prevent messages from being deleted before processed, consider '
         + 'configuring the dead-letter queue to sideline potential poison pill messages.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -191,8 +193,6 @@ export class SqsApproximateNumberOfMessagesNotVisibleAlarm extends cloudwatch.Al
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateNumberOfMessagesNotVisible({
@@ -207,6 +207,8 @@ export class SqsApproximateNumberOfMessagesNotVisibleAlarm extends cloudwatch.Al
         + 'messages with respect to QueueName. For troubleshooting, check message backlog decreasing '
         + '(https://repost.aws/knowledge-center/sqs-message-backlog).',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -270,8 +272,6 @@ export class SqsApproximateNumberOfMessagesVisibleAlarm extends cloudwatch.Alarm
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricApproximateNumberOfMessagesVisible({
@@ -285,6 +285,8 @@ export class SqsApproximateNumberOfMessagesVisibleAlarm extends cloudwatch.Alarm
       alarmDescription: props.alarmDescription ?? 'This alarm watches for the message queue backlog to be bigger '
       + 'than expected, indicating that consumers are too slow or there are not enough consumers.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -344,8 +346,6 @@ export class SqsNumberOfMessagesSentAlarm extends cloudwatch.Alarm {
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.queue.metricNumberOfMessagesSent({
@@ -358,6 +358,90 @@ export class SqsNumberOfMessagesSentAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.LESS_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'This alarm helps to detect if there are no messages being sent from a producer with respect to QueueName.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
+/** Configuration for the SQS visible-message backlog anomaly alarm. */
+export interface SqsApproximateNumberOfMessagesVisibleAnomalyAlarmConfig extends AlarmBaseProps {
+  /**
+   * The period over which average queue depth is calculated.
+   * @default Duration.minutes(5)
+   */
+  readonly period?: Duration;
+  /**
+   * The width of the anomaly band in standard deviations, using CDK's default.
+   * @default 2
+   */
+  readonly stdDevs?: number;
+  /**
+   * The number of periods evaluated.
+   * @default 4
+   */
+  readonly evaluationPeriods?: number;
+  /**
+   * The number of breaching periods required. Configure independently of `evaluationPeriods`.
+   * @default 3
+   */
+  readonly datapointsToAlarm?: number;
+  /**
+   * The anomaly-band comparison operator.
+   * @default cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD
+   */
+  readonly comparisonOperator?: AnomalyComparisonOperator;
+  /**
+   * The alarm name. Bundles and Aspects prefix custom names with the queue name.
+   * Individual alarms use the exact supplied name.
+   * @default - Queue name followed by ApproximateNumberOfMessagesVisibleAnomaly.
+   */
+  readonly alarmName?: string;
+  /**
+   * The alarm description.
+   * @default - Describes unusually high backlog relative to the queue's baseline.
+   */
+  readonly alarmDescription?: string;
+}
+
+/** Properties for the SQS visible-message backlog anomaly alarm. */
+export interface SqsApproximateNumberOfMessagesVisibleAnomalyAlarmProps extends SqsApproximateNumberOfMessagesVisibleAnomalyAlarmConfig {
+  /** The SQS queue to monitor. */
+  readonly queue: sqs.IQueue;
+}
+
+/**
+ * Detects unusually high visible-message backlog relative to the queue's baseline.
+ *
+ * Uses `Average` because queue depth is a gauge. Three of four five-minute periods
+ * must breach the upper band by default, smoothing short batch-related spikes.
+ * AWS provides no fixed anomaly threshold. Tune for the queue's normal workload;
+ * rarely active or normally empty queues may not have a useful baseline.
+ * Retain static backlog and message-age alarms as absolute safeguards.
+ *
+ * @see https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-available-cloudwatch-metrics.html
+ */
+export class SqsApproximateNumberOfMessagesVisibleAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: SqsApproximateNumberOfMessagesVisibleAnomalyAlarmProps) {
+    const alarmName = props.alarmName ?? `${props.queue.queueName} - ${SqsRecommendedAlarmsMetrics.APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE_ANOMALY}`;
+    const period = props.period ?? Duration.minutes(5);
+    const evaluationPeriods = props.evaluationPeriods ?? 4;
+
+    super(scope, id, {
+      alarmName,
+      metric: props.queue.metricApproximateNumberOfMessagesVisible({ period, statistic: 'Average' }),
+      stdDevs: props.stdDevs,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? 3,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      alarmDescription: props.alarmDescription ?? 'Detects unusually high SQS visible-message backlog relative to its historical baseline. Review consumer throughput and processing failures.',
+    });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -417,6 +501,8 @@ export interface SqsRecommendedAlarmsConfig {
    * The configuration for the approximate number of messages visible alarm.
    */
   readonly configApproximateNumberOfMessagesVisibleAlarm: SqsApproximateNumberOfMessagesVisibleAlarmConfig;
+  /** The configuration for the visible-message backlog anomaly alarm. */
+  readonly configApproximateNumberOfMessagesVisibleAnomalyAlarm?: SqsApproximateNumberOfMessagesVisibleAnomalyAlarmConfig;
   /**
    * The configuration for the number of messages sent alarm.
    */
@@ -462,6 +548,8 @@ export class SqsRecommendedAlarms extends Construct {
    * The approximate number of messages visible alarm.
    */
   public readonly alarmApproximateNumberOfMessagesVisible?: SqsApproximateNumberOfMessagesVisibleAlarm;
+  /** The visible-message backlog anomaly alarm, if enabled. */
+  public readonly alarmApproximateNumberOfMessagesVisibleAnomaly?: SqsApproximateNumberOfMessagesVisibleAnomalyAlarm;
   /**
    * The number of messages sent alarm.
    */
@@ -469,6 +557,20 @@ export class SqsRecommendedAlarms extends Construct {
 
   constructor(scope: Construct, id: string, props: SqsRecommendedAlarmsProps) {
     super(scope, id);
+
+    if (!props.excludeAlarms?.includes(SqsRecommendedAlarmsMetrics.APPROXIMATE_NUMBER_OF_MESSAGES_VISIBLE_ANOMALY)) {
+      this.alarmApproximateNumberOfMessagesVisibleAnomaly = new SqsApproximateNumberOfMessagesVisibleAnomalyAlarm(this, 'ApproximateNumberOfMessagesVisibleAnomalyAlarm', {
+        queue: props.queue,
+        ...props.configApproximateNumberOfMessagesVisibleAnomalyAlarm,
+        alarmAction: props.configApproximateNumberOfMessagesVisibleAnomalyAlarm?.alarmAction ?? props.defaultAlarmAction,
+        okAction: props.configApproximateNumberOfMessagesVisibleAnomalyAlarm?.okAction ?? props.defaultOkAction,
+        insufficientDataAction: props.configApproximateNumberOfMessagesVisibleAnomalyAlarm?.insufficientDataAction
+          ?? props.defaultInsufficientDataAction,
+        treatMissingData: props.configApproximateNumberOfMessagesVisibleAnomalyAlarm?.treatMissingData ?? props.treatMissingData,
+        alarmName: props.configApproximateNumberOfMessagesVisibleAnomalyAlarm?.alarmName
+          ? `${props.queue.queueName} - ${props.configApproximateNumberOfMessagesVisibleAnomalyAlarm.alarmName}` : undefined,
+      });
+    }
 
     if (!props.excludeAlarms?.includes(SqsRecommendedAlarmsMetrics.APPROXIMATE_AGE_OF_OLDEST_MESSAGE)) {
       this.alarmApproximateAgeOfOldestMessage = new SqsApproximateAgeOfOldestMessageAlarm(this, 'ApproximateAgeOfOldestMessageAlarm', {
@@ -558,6 +660,15 @@ export class SqsRecommendedAlarms extends Construct {
 export class Queue extends sqs.Queue {
   constructor(scope: Construct, id: string, props?: sqs.QueueProps) {
     super(scope, id, props);
+  }
+
+  /** Creates the visible-message backlog anomaly alarm. */
+  public alarmApproximateNumberOfMessagesVisibleAnomaly(
+    props?: SqsApproximateNumberOfMessagesVisibleAnomalyAlarmConfig,
+  ): SqsApproximateNumberOfMessagesVisibleAnomalyAlarm {
+    return new SqsApproximateNumberOfMessagesVisibleAnomalyAlarm(this, 'ApproximateNumberOfMessagesVisibleAnomalyAlarm', {
+      queue: this, ...props,
+    });
   }
 
   /**
@@ -749,4 +860,3 @@ export class SqsRecommendedAlarmsAspect implements IAspect {
     }
   }
 };
-

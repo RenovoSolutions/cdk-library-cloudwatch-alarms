@@ -53,6 +53,62 @@ exports[`AspectWithTreatMissingData 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
+      "Properties": {
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfNotificationsDeliveredAlarm2AAD9498": {
       "Properties": {
         "AlarmDescription": "This alarm can detect when the number of SNS messages delivered is too low. This could be because of unintentional unsubscribing of an endpoint, or because of an SNS event that causes messages to experience delay.",
@@ -373,6 +429,62 @@ exports[`Snapshot 1`] = `
         "Period": 60,
         "Statistic": "Sum",
         "Threshold": 1,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
+      "Properties": {
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -702,6 +814,77 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
         "Period": 60,
         "Statistic": "Sum",
         "Threshold": 1,
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "SnsAlarmsSnsAlarmsNumberOfMessagesPublishedAnomalyAlarm81C50B64": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "Topic269377B75",
+          },
+        ],
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "InsufficientDataActions": [
+          {
+            "Ref": "Topic269377B75",
+          },
+        ],
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "OKActions": [
+          {
+            "Ref": "Topic269377B75",
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
@@ -1074,6 +1257,62 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfMessagesPublishedAnomalyAlarm2CF6070F": {
+      "Properties": {
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfNotificationsDeliveredAlarm4F587BD0": {
       "Properties": {
         "AlarmDescription": "This alarm can detect when the number of SNS messages delivered is too low. This could be because of unintentional unsubscribing of an endpoint, or because of an SNS event that causes messages to experience delay.",
@@ -1391,6 +1630,62 @@ exports[`SnapshotForBucketConstruct 1`] = `
       },
       "Type": "AWS::CloudWatch::Alarm",
     },
+    "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfMessagesPublishedAnomalyAlarm2CF6070F": {
+      "Properties": {
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
     "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfNotificationsDeliveredAlarm4F587BD0": {
       "Properties": {
         "AlarmDescription": "This alarm can detect when the number of SNS messages delivered is too low. This could be because of unintentional unsubscribing of an endpoint, or because of an SNS event that causes messages to experience delay.",
@@ -1668,6 +1963,62 @@ exports[`SnapshotWithExclusion 1`] = `
   "Resources": {
     "TopicBFC7AF6E": {
       "Type": "AWS::SNS::Topic",
+    },
+    "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
+      "Properties": {
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Fn::GetAtt": [
+                  "TopicBFC7AF6E",
+                  "TopicName",
+                ],
+              },
+              " - NumberOfMessagesPublishedAnomaly",
+            ],
+          ],
+        },
+        "ComparisonOperator": "LessThanLowerOrGreaterThanUpperThreshold",
+        "DatapointsToAlarm": 3,
+        "EvaluationPeriods": 4,
+        "Metrics": [
+          {
+            "Expression": "ANOMALY_DETECTION_BAND(m0, 2)",
+            "Id": "expr_1",
+            "Label": "Anomaly Detection Band",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "TopicName",
+                    "Value": {
+                      "Fn::GetAtt": [
+                        "TopicBFC7AF6E",
+                        "TopicName",
+                      ],
+                    },
+                  },
+                ],
+                "MetricName": "NumberOfMessagesPublished",
+                "Namespace": "AWS/SNS",
+              },
+              "Period": 300,
+              "Stat": "Sum",
+            },
+            "ReturnData": true,
+          },
+        ],
+        "ThresholdMetricId": "expr_1",
+        "TreatMissingData": "missing",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
     },
     "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfNotificationsDeliveredAlarm2AAD9498": {
       "Properties": {

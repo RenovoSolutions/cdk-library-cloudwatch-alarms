@@ -10,10 +10,14 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Template,
   Match,
 } from 'aws-cdk-lib/assertions';
+import { matchesServiceMetric } from './anomaly-test-helpers';
 import * as sqsAlarms from '../src/sqs';
+
+const anomalyMetrics: Record<string, string> = { ApproximateNumberOfMessagesVisibleAnomaly: 'ApproximateNumberOfMessagesVisible' };
 
 test('Snapshot', () => {
   const app = new App();
@@ -204,7 +208,7 @@ test('stack should contain recommended alarms for each queue if recommended alar
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(queueName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(queueName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       expect(alarms.length).toBe(1);
@@ -256,7 +260,7 @@ test('stack should not include an alarm if its excluded when aspect is applied',
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(queueName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(queueName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       if (metricName === sqsAlarms.SqsRecommendedAlarmsMetrics.APPROXIMATE_AGE_OF_OLDEST_MESSAGE) {
@@ -306,7 +310,7 @@ test('stack should contain recommended alarms for queues where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Queue1') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Queue1') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(0);
@@ -317,7 +321,7 @@ test('stack should contain recommended alarms for queues where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Queue2') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Queue2') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(1);
@@ -363,7 +367,7 @@ test('stack should contain recommended alarms for queues where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Queue1') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Queue1') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(0);
@@ -374,7 +378,7 @@ test('stack should contain recommended alarms for queues where recommended alarm
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Queue2') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Queue2') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(alarms.length).toBe(1);
@@ -422,7 +426,7 @@ test('default alarm actions are used when provided in configuration', () => {
 
   const template = Template.fromStack(stack);
 
-  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ 'Fn::GetAtt': [Match.stringLikeRegexp('^Lambda.*'), 'Arn'] })],
@@ -529,7 +533,7 @@ test('default alarm actions are overridden when individual alarm actions are pro
 
   const template = Template.fromStack(stack);
 
-  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ Ref: Match.stringLikeRegexp('^AlarmTopic.*') })],
@@ -567,6 +571,7 @@ test('alarms can be applied individually to queues using extended construct', ()
   });
 
   queue.alarmNumberOfMessagesSent();
+  queue.alarmApproximateNumberOfMessagesVisibleAnomaly();
 
   const template = Template.fromStack(stack);
 
@@ -581,7 +586,7 @@ test('alarms can be applied individually to queues using extended construct', ()
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
 
-      return resourceName.startsWith('Queue') && resourceProperties.MetricName === metricName;
+      return resourceName.startsWith('Queue') && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
     });
 
     expect(bucketErrors.length).toBe(1);
@@ -698,7 +703,7 @@ test('optional alarm configuration can be overwritten', () => {
 
   const template = Template.fromStack(stack);
 
-  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmName: Match.stringLikeRegexp('^Custom.*'),
@@ -713,7 +718,7 @@ test('optional alarm configuration can be overwritten', () => {
   });
 });
 
-Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
+Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
   test(`alarm for ${metricName} should not exceed one day period`, () => {
     const app = new App();
     const stack = new Stack(app, 'TestStack', {
@@ -727,36 +732,35 @@ Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
 
     const excludeAllButOneMetric = Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(m => m !== metricName);
 
-    expect(() => {
-      new sqsAlarms.SqsRecommendedAlarms(stack, 'QueueAlarms', {
-        queue,
-        excludeAlarms: excludeAllButOneMetric,
-        configApproximateAgeOfOldestMessageAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configApproximateNumberOfMessagesNotVisibleAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-          alarmDescription: 'Custom alarm description',
-        },
-        configApproximateNumberOfMessagesVisibleAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfMessagesSentAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-      });
-    }).toThrow('The period (86400) over which'),
+    new sqsAlarms.SqsRecommendedAlarms(stack, 'QueueAlarms', {
+      queue,
+      excludeAlarms: excludeAllButOneMetric,
+      configApproximateAgeOfOldestMessageAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configApproximateNumberOfMessagesNotVisibleAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+        alarmDescription: 'Custom alarm description',
+      },
+      configApproximateNumberOfMessagesVisibleAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfMessagesSentAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+    });
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 
     Template.fromStack(stack);
   });
@@ -806,7 +810,7 @@ test('when a resource is excluded from the aspect config it should not have alar
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(queueName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(queueName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       if (queueName === 'Queue1') {
@@ -848,7 +852,7 @@ test('AspectWithTreatMissingData', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
+  Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(metricName => !anomalyMetrics[metricName]).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       TreatMissingData: 'notBreaching',
@@ -936,7 +940,7 @@ test('DLQs get special alarms by default', () => {
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(queueName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(queueName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       if (['dlq1', 'dlq2', 'dlq3', 'dlq4'].includes(queueName) && metricName !== sqsAlarms.SqsRecommendedAlarmsMetrics.
@@ -1074,7 +1078,7 @@ test('DLQs get normal alarms when dlqsGetFullRecommendedAlarms is true', () => {
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
 
-        return resourceName.startsWith(queueName) && resourceProperties.MetricName === metricName;
+        return resourceName.startsWith(queueName) && matchesServiceMetric(resourceProperties, metricName, anomalyMetrics);
       });
 
       // All queues should have alarms

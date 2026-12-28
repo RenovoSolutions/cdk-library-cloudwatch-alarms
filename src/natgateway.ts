@@ -103,7 +103,6 @@ export class NatGatewayErrorPortAllocationAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${props.natGateway.natGatewayRef.natGatewayId} - ${NatGatewayRecommendedAlarmsMetrics.ERROR_PORT_ALLOCATION}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 15;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -115,6 +114,8 @@ export class NatGatewayErrorPortAllocationAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects when the NAT gateway cannot allocate source ports for new connections. Review concurrent connections to popular destinations and NAT gateway address capacity.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -150,7 +151,6 @@ export class NatGatewayPacketsDropCountAlarm extends cloudwatch.Alarm {
     const alarmName = props.alarmName ?? `${props.natGateway.natGatewayRef.natGatewayId} - ${NatGatewayRecommendedAlarmsMetrics.PACKETS_DROP_COUNT}`;
     const period = props.period ?? Duration.minutes(1);
     const evaluationPeriods = props.evaluationPeriods ?? 5;
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
 
     super(scope, id, {
       alarmName,
@@ -170,6 +170,8 @@ export class NatGatewayPacketsDropCountAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription: props.alarmDescription ?? 'Detects when the percentage of packets dropped by the NAT gateway exceeds the threshold. Check AWS service health for NAT gateway issues in the Region.',
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
