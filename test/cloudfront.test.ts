@@ -251,13 +251,13 @@ test('stack should contain distribution recommended alarms if recommended alarms
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).length;
+  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).length;
 
   template.resourceCountIs('AWS::CloudWatch::Alarm', numOfMetrics);
 
   const resources = template.findResources('AWS::CloudWatch::Alarm');
 
-  Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).forEach(metricKey => {
+  Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).forEach(metricKey => {
     const alarms = Object.keys(resources).filter(resourceName => {
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
@@ -300,13 +300,13 @@ test('alarms can be applied individually to resources using extended construct',
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).length;
+  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).length;
 
   template.resourceCountIs('AWS::CloudWatch::Alarm', numOfMetrics + 3 * alarmDetailedConfig.length);
 
   const resources = template.findResources('AWS::CloudWatch::Alarm');
 
-  Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).forEach(metricKey => {
+  Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).forEach(metricKey => {
     const alarms = Object.keys(resources).filter(resourceName => {
       const resource = resources[resourceName];
       const resourceProperties = resource.Properties;
@@ -371,13 +371,13 @@ test('when an resource is excluded from the aspect config it should not have ala
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).length;
+  const numOfMetrics = Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).length;
 
   const resources = template.findResources('AWS::CloudWatch::Alarm');
   expect(Object.keys(resources).length).toEqual(numOfMetrics);
 
   ['Distribution1', 'Distribution2'].forEach(distributionName => {
-    Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_')).forEach(metricKey => {
+    Object.keys(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('FUNCTION_') && !metric.endsWith('_ANOMALY')).forEach(metricKey => {
       const alarms = Object.keys(resources).filter(resourceName => {
         const resource = resources[resourceName];
         const resourceProperties = resource.Properties;
@@ -439,7 +439,7 @@ test('default alarm actions are overridden when individual alarm actions are pro
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !metric.endsWith('Anomaly')).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmActions: [Match.objectLike({ 'Fn::GetAtt': [Match.stringLikeRegexp('^Lambda.*'), 'Arn'] })],
@@ -551,7 +551,7 @@ test('optional alarm configurations can be overwritten', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !metric.endsWith('Anomaly')).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       AlarmName: Match.stringLikeRegexp('^Custom.*'),
@@ -593,7 +593,7 @@ test('AspectWithTreatMissingData', () => {
   const template = Template.fromStack(stack);
   expect(template).toMatchSnapshot();
 
-  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function')).forEach(metricName => {
+  Object.values(cloudfrontAlarms.CloudFrontRecommendedAlarmsMetrics).filter(metric => !metric.startsWith('Function') && !metric.endsWith('Anomaly')).forEach(metricName => {
     template.hasResourceProperties('AWS::CloudWatch::Alarm', Match.objectLike({
       MetricName: metricName,
       TreatMissingData: 'notBreaching',

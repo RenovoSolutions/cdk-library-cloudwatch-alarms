@@ -5,7 +5,9 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import { Construct, IConstruct } from 'constructs';
-import { AlarmBaseProps, validateTotalAlarmPeriod } from './common';
+import { AlarmBaseProps, AnomalyComparisonOperator, validateTotalAlarmPeriod } from './common';
+
+const DEFAULT_ANOMALY_PERIOD = Duration.minutes(5);
 
 /**
  * The recommended metrics for CloudFront alarms.
@@ -21,6 +23,14 @@ export enum CloudFrontRecommendedAlarmsMetrics {
    * not the CloudFront cache. This is also known as first byte latency, or time-to-first-byte.
    */
   ORIGIN_LATENCY = 'OriginLatency',
+  /**
+   * Anomaly detection on origin first-byte latency.
+   */
+  ORIGIN_LATENCY_ANOMALY = 'OriginLatencyAnomaly',
+  /**
+   * Anomaly detection on viewer request volume.
+   */
+  REQUESTS_ANOMALY = 'RequestsAnomaly',
   /**
    * The number of validation errors produced by the function in a given time period.
    * Validation errors occur when the function runs successfully but returns invalid data
@@ -244,6 +254,188 @@ export class CloudFrontDistributionOriginLatencyAlarm extends cloudwatch.Alarm {
     if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
   }
 };
+
+/**
+ * Configuration for the CloudFront origin-latency anomaly alarm.
+ */
+export interface CloudFrontOriginLatencyAnomalyAlarmConfig extends AlarmBaseProps {
+  /**
+   * The period over which `p90` origin latency is calculated.
+   * @default Duration.minutes(5)
+   */
+  readonly period?: Duration;
+  /**
+   * The width of the anomaly band in standard deviations, using CDK's default.
+   * @default 2
+   */
+  readonly stdDevs?: number;
+  /**
+   * The number of periods evaluated.
+   * @default 3
+   */
+  readonly evaluationPeriods?: number;
+  /**
+   * The number of breaching periods required. Configure independently of `evaluationPeriods`.
+   * @default 2
+   */
+  readonly datapointsToAlarm?: number;
+  /**
+   * Whether to `evaluate` sparse percentile samples or `ignore` them and retain the alarm state.
+   * @default - CloudWatch evaluates low-sample periods.
+   */
+  readonly evaluateLowSampleCountPercentile?: string;
+  /**
+   * The anomaly-band comparison operator.
+   * @default cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD
+   */
+  readonly comparisonOperator?: AnomalyComparisonOperator;
+  /**
+   * The alarm name. Bundles and Aspects prefix custom names with the distribution ID.
+   * Individual alarms use the exact supplied name.
+   * @default - Distribution ID followed by OriginLatencyAnomaly.
+   */
+  readonly alarmName?: string;
+  /**
+   * The alarm description.
+   * @default - Describes origin-latency deviations from the historical baseline.
+   */
+  readonly alarmDescription?: string;
+}
+
+/** Properties for the CloudFront origin-latency anomaly alarm. */
+export interface CloudFrontDistributionOriginLatencyAnomalyAlarmProps
+  extends CloudFrontDistributionAlarmProps, CloudFrontOriginLatencyAnomalyAlarmConfig {}
+
+/**
+ * Detects unusually high `p90` origin first-byte latency in milliseconds.
+ *
+ * Create the alarm in `us-east-1` and enable `publishAdditionalMetrics` on the distribution.
+ * Two of three five-minute periods must breach by default, matching the library's latency
+ * anomaly alarms. Low-sample percentiles are evaluated unless configured otherwise;
+ * missing origin samples remain missing. Retain the static alarm for an absolute limit.
+ * AWS provides no fixed anomaly threshold; tune the band against the origin's baseline.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/programming-cloudwatch-metrics.html
+ * @see https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/percentiles-with-low-samples.html
+ */
+export class CloudFrontDistributionOriginLatencyAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: CloudFrontDistributionOriginLatencyAnomalyAlarmProps) {
+    const alarmName = props.alarmName ?? `${props.distribution.distributionId} - ${CloudFrontRecommendedAlarmsMetrics.ORIGIN_LATENCY_ANOMALY}`;
+    const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? 3;
+
+    super(scope, id, {
+      alarmName,
+      metric: props.distribution.metricOriginLatency({
+        period,
+        statistic: 'p90',
+        region: 'us-east-1',
+        dimensionsMap: { DistributionId: props.distribution.distributionId, Region: 'Global' },
+      }),
+      stdDevs: props.stdDevs,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? 2,
+      evaluateLowSampleCountPercentile: props.evaluateLowSampleCountPercentile,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.GREATER_THAN_UPPER_THRESHOLD,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      alarmDescription: props.alarmDescription ?? 'Detects unusually high CloudFront origin first-byte latency relative to its historical baseline. Review origin response times and dependencies.',
+    });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
+
+/**
+ * Configuration for the CloudFront request-volume anomaly alarm.
+ */
+export interface CloudFrontRequestsAnomalyAlarmConfig extends AlarmBaseProps {
+  /**
+   * The period over which viewer request samples are averaged.
+   * @default Duration.minutes(5)
+   */
+  readonly period?: Duration;
+  /**
+   * The width of the anomaly band in standard deviations, using CDK's default.
+   * @default 2
+   */
+  readonly stdDevs?: number;
+  /**
+   * The number of periods evaluated.
+   * @default 4
+   */
+  readonly evaluationPeriods?: number;
+  /**
+   * The number of breaching periods required. Configure independently of `evaluationPeriods`.
+   * @default 3
+   */
+  readonly datapointsToAlarm?: number;
+  /**
+   * The anomaly-band comparison operator.
+   * @default cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD
+   */
+  readonly comparisonOperator?: AnomalyComparisonOperator;
+  /**
+   * The alarm name. Bundles and Aspects prefix custom names with the distribution ID.
+   * Individual alarms use the exact supplied name.
+   * @default - Distribution ID followed by RequestsAnomaly.
+   */
+  readonly alarmName?: string;
+  /**
+   * The alarm description.
+   * @default - Describes request-volume deviations from the historical baseline.
+   */
+  readonly alarmDescription?: string;
+}
+
+/** Properties for the CloudFront request-volume anomaly alarm. */
+export interface CloudFrontDistributionRequestsAnomalyAlarmProps
+  extends CloudFrontDistributionAlarmProps, CloudFrontRequestsAnomalyAlarmConfig {}
+
+/**
+ * Detects unusual viewer request volume, including traffic spikes and drops.
+ *
+ * Create the alarm in `us-east-1`. Additional metrics are not required.
+ * Three of four five-minute periods must breach by default, matching the library's
+ * traffic anomaly alarms. `Average` follows the library's anomaly-counter convention;
+ * AWS documents `Sum` for the total request count. Missing samples remain missing, so this does not replace
+ * an independent availability check. AWS provides no fixed anomaly threshold;
+ * tune the band against the distribution's traffic baseline.
+ *
+ * @see https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/programming-cloudwatch-metrics.html
+ */
+export class CloudFrontDistributionRequestsAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
+  constructor(scope: Construct, id: string, props: CloudFrontDistributionRequestsAnomalyAlarmProps) {
+    const alarmName = props.alarmName ?? `${props.distribution.distributionId} - ${CloudFrontRecommendedAlarmsMetrics.REQUESTS_ANOMALY}`;
+    const period = props.period ?? DEFAULT_ANOMALY_PERIOD;
+    const evaluationPeriods = props.evaluationPeriods ?? 4;
+
+    super(scope, id, {
+      alarmName,
+      metric: props.distribution.metricRequests({
+        period,
+        statistic: 'Average',
+        region: 'us-east-1',
+        dimensionsMap: { DistributionId: props.distribution.distributionId, Region: 'Global' },
+      }),
+      stdDevs: props.stdDevs,
+      evaluationPeriods,
+      datapointsToAlarm: props.datapointsToAlarm ?? 3,
+      comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
+      treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged CloudFront viewer request metrics relative to their historical baseline. Review traffic sources, DNS, WAF rules, and distribution changes.',
+    });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
+
+    if (props.alarmAction) this.addAlarmAction(props.alarmAction);
+    if (props.okAction) this.addOkAction(props.okAction);
+    if (props.insufficientDataAction) this.addInsufficientDataAction(props.insufficientDataAction);
+  }
+}
 
 /**
  * Configuration for the FunctionValidationErrors alarm.
@@ -598,6 +790,18 @@ export interface CloudFrontDistributionRecommendedAlarmsConfig {
    */
   readonly configOriginLatencyAlarm: CloudFrontOriginLatencyAlarmConfig;
   /**
+   * Enables the origin-latency anomaly alarm when supplied. Requires additional metrics
+   * and a `us-east-1` alarm stack. `excludeAlarms` takes precedence.
+   * @default - Disabled
+   */
+  readonly configOriginLatencyAnomalyAlarm?: CloudFrontOriginLatencyAnomalyAlarmConfig;
+  /**
+   * Enables the request-volume anomaly alarm when supplied. Requires a `us-east-1`
+   * alarm stack. `excludeAlarms` takes precedence.
+   * @default - Disabled
+   */
+  readonly configRequestsAnomalyAlarm?: CloudFrontRequestsAnomalyAlarmConfig;
+  /**
    * The configuration list for the detailed FunctionValidationErrors alarm.
    */
   readonly configDetailedFunctionValidationErrorsAlarmList?: CloudFrontDistributionDetailedFunctionValidationErrorsAlarmConfig[];
@@ -636,6 +840,14 @@ export class CloudFrontDistributionRecommendedAlarms extends Construct {
    * The OriginLatency alarm.
    */
   public readonly alarmOriginLatency?: CloudFrontDistributionOriginLatencyAlarm;
+  /**
+   * The origin-latency anomaly alarm, if enabled.
+   */
+  public readonly alarmOriginLatencyAnomaly?: CloudFrontDistributionOriginLatencyAnomalyAlarm;
+  /**
+   * The request-volume anomaly alarm, if enabled.
+   */
+  public readonly alarmRequestsAnomaly?: CloudFrontDistributionRequestsAnomalyAlarm;
 
   constructor(scope: Construct, id: string, props: CloudFrontDistributionRecommendedAlarmsProps) {
     super(scope, id);
@@ -678,6 +890,32 @@ export class CloudFrontDistributionRecommendedAlarms extends Construct {
       if (props.defaultInsufficientDataAction && !props.configOriginLatencyAlarm.insufficientDataAction) {
         this.alarmOriginLatency.addInsufficientDataAction(props.defaultInsufficientDataAction);
       }
+    }
+
+    if (!props.excludeAlarms?.includes(CloudFrontRecommendedAlarmsMetrics.ORIGIN_LATENCY_ANOMALY) && props.configOriginLatencyAnomalyAlarm) {
+      this.alarmOriginLatencyAnomaly = new CloudFrontDistributionOriginLatencyAnomalyAlarm(this, `${props.distribution.node.id}_OriginLatencyAnomaly`, {
+        distribution: props.distribution,
+        ...props.configOriginLatencyAnomalyAlarm,
+        alarmAction: props.configOriginLatencyAnomalyAlarm.alarmAction ?? props.defaultAlarmAction,
+        okAction: props.configOriginLatencyAnomalyAlarm.okAction ?? props.defaultOkAction,
+        insufficientDataAction: props.configOriginLatencyAnomalyAlarm.insufficientDataAction ?? props.defaultInsufficientDataAction,
+        treatMissingData: props.configOriginLatencyAnomalyAlarm.treatMissingData ?? props.treatMissingData,
+        alarmName: props.configOriginLatencyAnomalyAlarm.alarmName
+          ? `${props.distribution.distributionId} - ${props.configOriginLatencyAnomalyAlarm.alarmName}` : undefined,
+      });
+    }
+
+    if (!props.excludeAlarms?.includes(CloudFrontRecommendedAlarmsMetrics.REQUESTS_ANOMALY) && props.configRequestsAnomalyAlarm) {
+      this.alarmRequestsAnomaly = new CloudFrontDistributionRequestsAnomalyAlarm(this, `${props.distribution.node.id}_RequestsAnomaly`, {
+        distribution: props.distribution,
+        ...props.configRequestsAnomalyAlarm,
+        alarmAction: props.configRequestsAnomalyAlarm.alarmAction ?? props.defaultAlarmAction,
+        okAction: props.configRequestsAnomalyAlarm.okAction ?? props.defaultOkAction,
+        insufficientDataAction: props.configRequestsAnomalyAlarm.insufficientDataAction ?? props.defaultInsufficientDataAction,
+        treatMissingData: props.configRequestsAnomalyAlarm.treatMissingData ?? props.treatMissingData,
+        alarmName: props.configRequestsAnomalyAlarm.alarmName
+          ? `${props.distribution.distributionId} - ${props.configRequestsAnomalyAlarm.alarmName}` : undefined,
+      });
     }
 
     if (
@@ -775,6 +1013,26 @@ export class Distribution extends cloudfront.Distribution {
    */
   public alarmOriginLatency(props: CloudFrontOriginLatencyAlarmConfig): CloudFrontDistributionOriginLatencyAlarm {
     return new CloudFrontDistributionOriginLatencyAlarm(this, 'OriginLatencyAlarm', {
+      distribution: this,
+      ...props,
+    });
+  }
+
+  /**
+   * Creates the origin-latency anomaly alarm. Requires additional metrics and a `us-east-1` alarm stack.
+   */
+  public alarmOriginLatencyAnomaly(props?: CloudFrontOriginLatencyAnomalyAlarmConfig): CloudFrontDistributionOriginLatencyAnomalyAlarm {
+    return new CloudFrontDistributionOriginLatencyAnomalyAlarm(this, 'OriginLatencyAnomalyAlarm', {
+      distribution: this,
+      ...props,
+    });
+  }
+
+  /**
+   * Creates the request-volume anomaly alarm. Requires a `us-east-1` alarm stack.
+   */
+  public alarmRequestsAnomaly(props?: CloudFrontRequestsAnomalyAlarmConfig): CloudFrontDistributionRequestsAnomalyAlarm {
+    return new CloudFrontDistributionRequestsAnomalyAlarm(this, 'RequestsAnomalyAlarm', {
       distribution: this,
       ...props,
     });
