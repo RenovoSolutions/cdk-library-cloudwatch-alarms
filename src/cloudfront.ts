@@ -136,8 +136,6 @@ export class CloudFrontDistribution5xxErrorRateAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect problems with serving requests from the origin'
       + '  server, or problems with communication between CloudFront and your origin server.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.distribution.metric5xxErrorRate(
@@ -152,6 +150,8 @@ export class CloudFrontDistribution5xxErrorRateAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -221,8 +221,6 @@ export class CloudFrontDistributionOriginLatencyAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect problems with the origin server taking'
       + ' too long to respond.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.distribution.metricOriginLatency(
@@ -238,6 +236,8 @@ export class CloudFrontDistributionOriginLatencyAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -319,8 +319,6 @@ export class CloudFrontDistributionDetailedFunctionValidationErrorsAlarm extends
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect validation errors from CloudFront functions.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -341,6 +339,8 @@ export class CloudFrontDistributionDetailedFunctionValidationErrorsAlarm extends
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -418,8 +418,6 @@ export class CloudFrontDistributionDetailedFunctionExecutionErrorsAlarm extends 
     const treatMissingData = props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING;
     const alarmDescription = props.alarmDescription ?? 'This alarm is used to detect execution errors from CloudFront functions.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -440,6 +438,8 @@ export class CloudFrontDistributionDetailedFunctionExecutionErrorsAlarm extends 
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -517,8 +517,6 @@ export class CloudFrontDistributionDetailedFunctionThrottlesAlarm extends cloudw
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect when your CloudFront function is throttled'
       + ' so that you can react and resolve the issue for a smooth customer experience.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: new cloudwatch.Metric({
@@ -539,6 +537,8 @@ export class CloudFrontDistributionDetailedFunctionThrottlesAlarm extends cloudw
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

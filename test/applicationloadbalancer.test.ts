@@ -11,6 +11,7 @@ import {
   StackProps,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Match,
   Template,
 } from 'aws-cdk-lib/assertions';
@@ -741,9 +742,10 @@ test.each(anomalyAlarmCases)('$metricName anomaly alarm inherits default actions
   });
 });
 
-test.each(anomalyAlarmCases)('$metricName anomaly alarm rejects evaluation windows above the applicable limit', ({ method }) => {
+test.each(anomalyAlarmCases)('$metricName anomaly alarm annotates evaluation windows above the applicable limit', ({ method }) => {
   const stack = new ApplicationLoadBalancerStack(new App(), 'TestStack', { env: testEnv });
-  expect(() => stack.loadBalancer[method]({ period: Duration.minutes(30), evaluationPeriods: 49 })).toThrow('exceeds one day');
+  stack.loadBalancer[method]({ period: Duration.minutes(30), evaluationPeriods: 49 });
+  Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 });
 
 test.each(anomalyAlarmCases)('$metricName anomaly keeps its default breaching count when the evaluation window changes', ({ method, datapointsToAlarm }) => {

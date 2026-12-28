@@ -9,6 +9,7 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Template,
   Match,
 } from 'aws-cdk-lib/assertions';
@@ -884,32 +885,31 @@ Object.values(lambdaAlarms.LambdaRecommendedAlarmsMetrics)
 
       const excludeAllButOneMetric = Object.values(lambdaAlarms.LambdaRecommendedAlarmsMetrics).filter(m => m !== metricName);
 
-      expect(() => {
-        new lambdaAlarms.LambdaRecommendedAlarms(stack, 'LambdaAlarms', {
-          lambdaFunction: handler,
-          excludeAlarms: excludeAllButOneMetric,
-          configDurationAlarm: {
-            threshold: 15,
-            period: Duration.days(1),
-            evaluationPeriods: 25,
-          },
-          configErrorsAlarm: {
-            threshold: 1,
-            period: Duration.days(1),
-            evaluationPeriods: 25,
-          },
-          configThrottlesAlarm: {
-            threshold: 0,
-            period: Duration.days(1),
-            evaluationPeriods: 25,
-          },
-          configConcurrentExecutionsAlarm: {
-            threshold: 25,
-            period: Duration.days(1),
-            evaluationPeriods: 25,
-          },
-        });
-      }).toThrow('The period (86400) over which'),
+      new lambdaAlarms.LambdaRecommendedAlarms(stack, 'LambdaAlarms', {
+        lambdaFunction: handler,
+        excludeAlarms: excludeAllButOneMetric,
+        configDurationAlarm: {
+          threshold: 15,
+          period: Duration.days(1),
+          evaluationPeriods: 25,
+        },
+        configErrorsAlarm: {
+          threshold: 1,
+          period: Duration.days(1),
+          evaluationPeriods: 25,
+        },
+        configThrottlesAlarm: {
+          threshold: 0,
+          period: Duration.days(1),
+          evaluationPeriods: 25,
+        },
+        configConcurrentExecutionsAlarm: {
+          threshold: 25,
+          period: Duration.days(1),
+          evaluationPeriods: 25,
+        },
+      });
+      Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 
       Template.fromStack(stack);
     });

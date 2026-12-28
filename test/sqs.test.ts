@@ -10,6 +10,7 @@ import {
   Duration,
 } from 'aws-cdk-lib';
 import {
+  Annotations,
   Template,
   Match,
 } from 'aws-cdk-lib/assertions';
@@ -727,36 +728,35 @@ Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).forEach(metricName => {
 
     const excludeAllButOneMetric = Object.values(sqsAlarms.SqsRecommendedAlarmsMetrics).filter(m => m !== metricName);
 
-    expect(() => {
-      new sqsAlarms.SqsRecommendedAlarms(stack, 'QueueAlarms', {
-        queue,
-        excludeAlarms: excludeAllButOneMetric,
-        configApproximateAgeOfOldestMessageAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configApproximateNumberOfMessagesNotVisibleAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-          alarmDescription: 'Custom alarm description',
-        },
-        configApproximateNumberOfMessagesVisibleAlarm: {
-          threshold: 0,
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-        configNumberOfMessagesSentAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-          datapointsToAlarm: 25,
-        },
-      });
-    }).toThrow('The period (86400) over which'),
+    new sqsAlarms.SqsRecommendedAlarms(stack, 'QueueAlarms', {
+      queue,
+      excludeAlarms: excludeAllButOneMetric,
+      configApproximateAgeOfOldestMessageAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configApproximateNumberOfMessagesNotVisibleAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+        alarmDescription: 'Custom alarm description',
+      },
+      configApproximateNumberOfMessagesVisibleAlarm: {
+        threshold: 0,
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+      configNumberOfMessagesSentAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+        datapointsToAlarm: 25,
+      },
+    });
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 
     Template.fromStack(stack);
   });

@@ -9,7 +9,7 @@ import {
   Aspects,
   Duration,
 } from 'aws-cdk-lib';
-import { Template, Match } from 'aws-cdk-lib/assertions';
+import { Annotations, Template, Match } from 'aws-cdk-lib/assertions';
 import * as s3alarms from '../src/s3';
 
 test('Snapshot', () => {
@@ -589,20 +589,19 @@ Object.values(s3alarms.S3RecommendedAlarmsMetrics).forEach(metricName => {
 
     const excludeAllButOneMetric = Object.values(s3alarms.S3RecommendedAlarmsMetrics).filter(m => m !== metricName);
 
-    expect(() => {
-      new s3alarms.S3RecommendedAlarms(stack, 'BucketAlarms', {
-        bucket,
-        excludeAlarms: excludeAllButOneMetric,
-        config4xxErrorsAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-        },
-        config5xxErrorsAlarm: {
-          period: Duration.days(1),
-          evaluationPeriods: 25,
-        },
-      });
-    }).toThrow('The period (86400) over which'),
+    new s3alarms.S3RecommendedAlarms(stack, 'BucketAlarms', {
+      bucket,
+      excludeAlarms: excludeAllButOneMetric,
+      config4xxErrorsAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+      },
+      config5xxErrorsAlarm: {
+        period: Duration.days(1),
+        evaluationPeriods: 25,
+      },
+    });
+    Annotations.fromStack(stack).hasError('*', Match.stringLikeRegexp('exceeds one day'));
 
     Template.fromStack(stack);
   });

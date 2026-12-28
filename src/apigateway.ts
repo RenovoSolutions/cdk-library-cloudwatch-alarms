@@ -187,8 +187,6 @@ export class ApiGatewayRestApi4XXErrorAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect high numbers of client-side errors for the'
       + ' API Gateway requests.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricClientError({
@@ -206,6 +204,8 @@ export class ApiGatewayRestApi4XXErrorAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -287,8 +287,6 @@ export class ApiGatewayRestApi4XXErrorRateAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect a high fraction of client-side errors, as a'
       + ' percentage of total requests rather than an absolute count, for the API Gateway requests.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricClientError({
@@ -306,6 +304,8 @@ export class ApiGatewayRestApi4XXErrorRateAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -380,8 +380,6 @@ export class ApiGatewayRestApi5XXErrorAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect high numbers of server-side errors for the'
       + ' API Gateway requests.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricServerError({
@@ -399,6 +397,8 @@ export class ApiGatewayRestApi5XXErrorAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -477,8 +477,6 @@ export class ApiGatewayRestApi5XXErrorRateAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect a high fraction of server-side errors, as a'
       + ' percentage of total requests rather than an absolute count, for the API Gateway requests.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricServerError({
@@ -496,6 +494,8 @@ export class ApiGatewayRestApi5XXErrorRateAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -572,8 +572,6 @@ export class ApiGatewayRestApiLatencyAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect when the API Gateway requests in a'
       + ' stage have high latency.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricLatency({
@@ -591,6 +589,8 @@ export class ApiGatewayRestApiLatencyAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -634,8 +634,6 @@ export class ApiGatewayRestApiDetailedLatencyAlarm extends cloudwatch.Alarm {
     const alarmDescription = props.alarmDescription ?? 'This alarm can detect when the API Gateway requests for a'
       + ' resource and method in a stage have high latency.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricLatency({
@@ -655,6 +653,8 @@ export class ApiGatewayRestApiDetailedLatencyAlarm extends cloudwatch.Alarm {
       comparisonOperator: cloudwatch.ComparisonOperator.GREATER_THAN_OR_EQUAL_TO_THRESHOLD,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -727,8 +727,6 @@ export class ApiGatewayRestApiLatencyAnomalyAlarm extends cloudwatch.AnomalyDete
     const alarmDescription = props.alarmDescription ?? 'This anomaly detection alarm detects unusual drift in the API'
       + ' Gateway request latency compared to the expected baseline.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricLatency({
@@ -746,6 +744,8 @@ export class ApiGatewayRestApiLatencyAnomalyAlarm extends cloudwatch.AnomalyDete
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -832,8 +832,6 @@ export class ApiGatewayRestApiCountAnomalyAlarm extends cloudwatch.AnomalyDetect
       + ' request volume for the API Gateway stage, which can indicate clients calling the wrong endpoints, an outage'
       + ' upstream, or abusive traffic.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricCount({
@@ -851,6 +849,8 @@ export class ApiGatewayRestApiCountAnomalyAlarm extends cloudwatch.AnomalyDetect
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);
@@ -924,8 +924,6 @@ export class ApiGatewayRestApiIntegrationLatencyAnomalyAlarm extends cloudwatch.
       + ' Gateway backend integration latency, which can indicate backend performance issues independent of API Gateway'
       + ' overhead.';
 
-    validateTotalAlarmPeriod(period, evaluationPeriods, alarmName);
-
     super(scope, id, {
       alarmName,
       metric: props.api.metricIntegrationLatency({
@@ -943,6 +941,8 @@ export class ApiGatewayRestApiIntegrationLatencyAnomalyAlarm extends cloudwatch.
       comparisonOperator,
       alarmDescription,
     });
+
+    validateTotalAlarmPeriod(period, evaluationPeriods, this);
 
     if (props.alarmAction) this.addAlarmAction(props.alarmAction);
     if (props.okAction) this.addOkAction(props.okAction);

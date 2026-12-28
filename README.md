@@ -106,6 +106,11 @@ latency alarms monitor `p90` against absolute thresholds using five consecutive
 one-minute periods; the new `Average` anomalies complement them by monitoring
 baseline drift over a nominal 15-minute window.
 
+Invalid evaluation windows are reported as CDK error annotations on the alarm
+instead of throwing during construction. The exported `validateTotalAlarmPeriod`
+helper now takes the alarm construct as its third argument instead of an alarm
+name.
+
 ### Aspects
 
 Below is an example of configuring the Lambda aspect. You must configure
