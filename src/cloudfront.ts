@@ -354,7 +354,7 @@ export class CloudFrontDistributionOriginLatencyAnomalyAlarm extends cloudwatch.
  */
 export interface CloudFrontRequestsAnomalyAlarmConfig extends AlarmBaseProps {
   /**
-   * The period over which viewer request samples are averaged.
+   * The period over which viewer requests are summed.
    * @default Duration.minutes(5)
    */
   readonly period?: Duration;
@@ -400,8 +400,8 @@ export interface CloudFrontDistributionRequestsAnomalyAlarmProps
  *
  * Create the alarm in `us-east-1`. Additional metrics are not required.
  * Three of four five-minute periods must breach by default, matching the library's
- * traffic anomaly alarms. `Average` follows the library's anomaly-counter convention;
- * AWS documents `Sum` for the total request count. Missing samples remain missing, so this does not replace
+ * traffic anomaly alarms. `Sum` measures total viewer requests in each period.
+ * Missing samples remain missing, so this does not replace
  * an independent availability check. AWS provides no fixed anomaly threshold;
  * tune the band against the distribution's traffic baseline.
  *
@@ -417,7 +417,7 @@ export class CloudFrontDistributionRequestsAnomalyAlarm extends cloudwatch.Anoma
       alarmName,
       metric: props.distribution.metricRequests({
         period,
-        statistic: 'Average',
+        statistic: 'Sum',
         region: 'us-east-1',
         dimensionsMap: { DistributionId: props.distribution.distributionId, Region: 'Global' },
       }),
@@ -426,7 +426,7 @@ export class CloudFrontDistributionRequestsAnomalyAlarm extends cloudwatch.Anoma
       datapointsToAlarm: props.datapointsToAlarm ?? 3,
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
-      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged CloudFront viewer request metrics relative to their historical baseline. Review traffic sources, DNS, WAF rules, and distribution changes.',
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in total CloudFront viewer requests relative to their historical baseline. Review traffic sources, DNS, WAF rules, and distribution changes.',
     });
 
     validateTotalAlarmPeriod(period, evaluationPeriods, this);

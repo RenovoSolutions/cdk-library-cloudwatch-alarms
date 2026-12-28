@@ -591,8 +591,8 @@ export interface LambdaInvocationsAnomalyAlarmProps extends LambdaInvocationsAno
  * silent traffic loss (a disabled trigger, a broken integration, a removed schedule) as well
  * as unexpected spikes, without requiring a static value that goes stale.
  *
- * Because anomaly detection requires the `Average` statistic, this alarm tracks the average
- * invocation rate per period, not total invocation volume.
+ * `Sum` measures total invocation volume in each period; the anomaly model learns
+ * the historical baseline for that same statistic.
  *
  * Note: on the drop side it detects partial drops below the expected band, not a complete
  * outage. Lambda does not publish `Invocations` when there are zero invocations, so a full
@@ -615,7 +615,7 @@ export class LambdaInvocationsAnomalyAlarm extends cloudwatch.AnomalyDetectionAl
     super(scope, id, {
       alarmName,
       metric: props.lambdaFunction.metricInvocations({
-        statistic: 'Average',
+        statistic: 'Sum',
         period,
       }),
       stdDevs,

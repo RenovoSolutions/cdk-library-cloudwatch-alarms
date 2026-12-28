@@ -196,7 +196,7 @@ export interface ApplicationLoadBalancerHttpCode4xxCountAlarmProps extends
 
 /**
  * This anomaly detection alarm is used to detect when the load balancer is generating
- * unusually many 4XX errors.
+ * unusually many 4XX errors, using `Sum` to measure their total count per period.
  *
  * A high number of 4XX errors can indicate client-side issues or misconfigured requests.
  *
@@ -222,7 +222,7 @@ export class ApplicationLoadBalancerHttpCode4xxCountAlarm extends cloudwatch.Ano
         dimensionsMap: {
           LoadBalancer: props.loadBalancer.loadBalancerFullName,
         },
-        statistic: 'Average',
+        statistic: 'Sum',
       }),
       stdDevs,
       evaluationPeriods,
@@ -285,7 +285,7 @@ export interface ApplicationLoadBalancerHttpCode5xxCountAlarmProps extends
 
 /**
  * This anomaly detection alarm is used to detect when the load balancer is generating
- * unusually many 5XX errors.
+ * unusually many 5XX errors, using `Sum` to measure their total count per period.
  *
  * A high number of 5XX errors can indicate issues with the load balancer itself.
  *
@@ -311,7 +311,7 @@ export class ApplicationLoadBalancerHttpCode5xxCountAlarm extends cloudwatch.Ano
         dimensionsMap: {
           LoadBalancer: props.loadBalancer.loadBalancerFullName,
         },
-        statistic: 'Average',
+        statistic: 'Sum',
       }),
       stdDevs,
       evaluationPeriods,
@@ -516,7 +516,7 @@ export interface ApplicationLoadBalancerRequestCountAnomalyAlarmProps
   extends ApplicationLoadBalancerAlarmProps, ApplicationLoadBalancerRequestCountAnomalyAlarmConfig {}
 
 /**
- * Detects deviations in ALB `RequestCount` using `Average` and both anomaly-band limits.
+ * Detects deviations in ALB `RequestCount` using `Sum` and both anomaly-band limits.
  *
  * Missing metrics are not zero traffic. Use a canary for independent outage detection,
  * and exclude this alarm where traffic has no useful baseline. Three of four five-minute
@@ -536,13 +536,13 @@ export class ApplicationLoadBalancerRequestCountAnomalyAlarm extends cloudwatch.
 
     super(scope, id, {
       alarmName,
-      metric: props.loadBalancer.metrics.requestCount({ period, statistic: 'Average' }),
+      metric: props.loadBalancer.metrics.requestCount({ period, statistic: 'Sum' }),
       stdDevs: props.stdDevs,
       evaluationPeriods,
       datapointsToAlarm,
       treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
-      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged ALB request counts relative to their historical baseline. Review clients, routing, and target availability.',
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in total ALB request counts relative to their historical baseline. Review clients, routing, and target availability.',
     });
 
     validateTotalAlarmPeriod(period, evaluationPeriods, this);

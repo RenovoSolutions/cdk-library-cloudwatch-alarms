@@ -643,7 +643,7 @@ export class SnsNumberOfNotificationsFailedToRedriveToDlqAlarm extends cloudwatc
 /** Shared configuration for SNS publishing and delivery anomaly alarms. */
 export interface SnsAnomalyAlarmBaseConfig extends AlarmBaseProps {
   /**
-   * The period over which the average is calculated.
+   * The period over which messages or notifications are summed.
    * @default Duration.minutes(5)
    */
   readonly period?: Duration;
@@ -675,7 +675,7 @@ export interface SnsAnomalyAlarmBaseConfig extends AlarmBaseProps {
   readonly alarmName?: string;
   /**
    * The alarm description.
-   * @default - Describes deviations in the averaged metric from its historical baseline.
+   * @default - Describes deviations in total message or notification counts from their historical baseline.
    */
   readonly alarmDescription?: string;
 }
@@ -690,9 +690,9 @@ export interface SnsNumberOfMessagesPublishedAnomalyAlarmProps extends SnsNumber
 }
 
 /**
- * Detects deviations in averaged SNS `NumberOfMessagesPublished` values.
+ * Detects deviations in total SNS `NumberOfMessagesPublished` counts.
  *
- * Uses `Average`, following the library's anomaly-counter convention. Three of four
+ * Uses `Sum` to measure total message or notification volume per period. Three of four
  * five-minute periods must breach either band by default, requiring persistent changes.
  * AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
  * sparse or missing samples are not reliable outage signals. Static alarms remain available.
@@ -707,13 +707,13 @@ export class SnsNumberOfMessagesPublishedAnomalyAlarm extends cloudwatch.Anomaly
 
     super(scope, id, {
       alarmName,
-      metric: props.topic.metricNumberOfMessagesPublished({ period, statistic: 'Average' }),
+      metric: props.topic.metricNumberOfMessagesPublished({ period, statistic: 'Sum' }),
       stdDevs: props.stdDevs,
       evaluationPeriods,
       datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_ANOMALY_DATAPOINTS_TO_ALARM,
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
-      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.',
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.',
     });
 
     validateTotalAlarmPeriod(period, evaluationPeriods, this);
@@ -734,9 +734,9 @@ export interface SnsNumberOfNotificationsDeliveredAnomalyAlarmProps extends SnsN
 }
 
 /**
- * Detects deviations in averaged SNS `NumberOfNotificationsDelivered` values.
+ * Detects deviations in total SNS `NumberOfNotificationsDelivered` counts.
  *
- * Uses `Average`, following the library's anomaly-counter convention. Three of four
+ * Uses `Sum` to measure total message or notification volume per period. Three of four
  * five-minute periods must breach either band by default, requiring persistent changes.
  * AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
  * sparse or missing samples are not reliable outage signals. Static alarms remain available.
@@ -751,13 +751,13 @@ export class SnsNumberOfNotificationsDeliveredAnomalyAlarm extends cloudwatch.An
 
     super(scope, id, {
       alarmName,
-      metric: props.topic.metricNumberOfNotificationsDelivered({ period, statistic: 'Average' }),
+      metric: props.topic.metricNumberOfNotificationsDelivered({ period, statistic: 'Sum' }),
       stdDevs: props.stdDevs,
       evaluationPeriods,
       datapointsToAlarm: props.datapointsToAlarm ?? DEFAULT_ANOMALY_DATAPOINTS_TO_ALARM,
       comparisonOperator: props.comparisonOperator ?? cloudwatch.ComparisonOperator.LESS_THAN_LOWER_OR_GREATER_THAN_UPPER_THRESHOLD,
       treatMissingData: props.treatMissingData ?? cloudwatch.TreatMissingData.MISSING,
-      alarmDescription: props.alarmDescription ?? 'Detects deviations in averaged SNS delivery metrics relative to their historical baseline. Review publishers, subscriptions, and delivery health.',
+      alarmDescription: props.alarmDescription ?? 'Detects deviations in total SNS delivered-notification counts relative to their historical baseline. Review publishers, subscriptions, and delivery health.',
     });
 
     validateTotalAlarmPeriod(period, evaluationPeriods, this);

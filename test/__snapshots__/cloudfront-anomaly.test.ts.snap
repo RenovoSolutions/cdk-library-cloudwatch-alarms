@@ -170,7 +170,7 @@ exports[`origin-latency anomaly defaults use p90 and global CloudFront dimension
 }
 `;
 
-exports[`request-volume anomaly uses Average without requiring additional metrics 1`] = `
+exports[`request-volume anomaly uses Sum without requiring additional metrics 1`] = `
 {
   "Parameters": {
     "BootstrapVersion": {
@@ -210,7 +210,7 @@ exports[`request-volume anomaly uses Average without requiring additional metric
     },
     "DistributionRequestsAnomalyAlarm4554B441": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged CloudFront viewer request metrics relative to their historical baseline. Review traffic sources, DNS, WAF rules, and distribution changes.",
+        "AlarmDescription": "Detects deviations in total CloudFront viewer requests relative to their historical baseline. Review traffic sources, DNS, WAF rules, and distribution changes.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -252,7 +252,7 @@ exports[`request-volume anomaly uses Average without requiring additional metric
                 "Namespace": "AWS/CloudFront",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },

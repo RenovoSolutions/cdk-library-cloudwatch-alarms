@@ -37,7 +37,7 @@ function topicStack() {
   return { stack, topic };
 }
 
-test.each(cases)('$metricName anomaly defaults use Average, topic dimensions and both bands', ({ metricName, method }) => {
+test.each(cases)('$metricName anomaly defaults use Sum, topic dimensions and both bands', ({ metricName, method }) => {
   const { stack, topic } = topicStack();
   topic[method]();
   const template = Template.fromStack(stack);
@@ -53,7 +53,7 @@ test.each(cases)('$metricName anomaly defaults use Average, topic dimensions and
         MetricStat: {
           Metric: { Namespace: 'AWS/SNS', MetricName: metricName, Dimensions: [{ Name: 'TopicName', Value: stack.resolve(topic.topicName) }] },
           Period: 300,
-          Stat: 'Average',
+          Stat: 'Sum',
         },
       }),
     ]),

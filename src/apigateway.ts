@@ -710,8 +710,8 @@ export interface ApiGatewayRestApiLatencyAnomalyAlarmProps extends
  *
  * Catches drift in total request latency without requiring a static threshold.
  * The static `Latency` alarm uses the AWS-recommended `p90` statistic and a
- * fixed threshold; this anomaly variant uses `Average` (required by anomaly
- * detection) and a CloudWatch-fitted band. It is intended to coexist with the
+ * fixed threshold; this anomaly variant uses `Average` to track baseline latency
+ * with a CloudWatch-fitted band. It is intended to coexist with the
  * static alarm, not replace it.
  */
 export class ApiGatewayRestApiLatencyAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
@@ -810,12 +810,12 @@ export interface ApiGatewayRestApiCountAnomalyAlarmProps extends
  * fires on actual deviations without picking a number that goes stale. By default
  * it flags both unexpected drops and unusual spikes (e.g. abuse or retry storms).
  *
- * Because anomaly detection requires the `Average` statistic, this alarm tracks the
- * average request rate per period, not total request volume.
+ * `Sum` measures total request volume in each period; the anomaly model learns
+ * the historical baseline for that same statistic.
  *
  * Note: on the drop side it detects partial drops below the expected band, not a
  * complete outage. API Gateway does not publish `Count` when there are zero requests,
- * so a full outage produces missing data (treated as not breaching) rather than a low
+ * so a full outage produces missing data (handled by `treatMissingData`) rather than a low
  * value. To alarm on zero traffic, pair this with a static `Count` alarm or a canary.
  */
 export class ApiGatewayRestApiCountAnomalyAlarm extends cloudwatch.AnomalyDetectionAlarm {
@@ -839,7 +839,7 @@ export class ApiGatewayRestApiCountAnomalyAlarm extends cloudwatch.AnomalyDetect
           ApiName: props.api.restApiName,
           Stage: props.api.deploymentStage.stageName,
         },
-        statistic: 'Average',
+        statistic: 'Sum',
         period,
       }),
       stdDevs,

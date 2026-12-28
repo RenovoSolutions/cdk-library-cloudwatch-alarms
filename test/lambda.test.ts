@@ -1065,7 +1065,7 @@ test('anomaly alarms have correct default comparison operator, band width, and e
     DatapointsToAlarm: 3,
     Metrics: Match.arrayWith([
       Match.objectLike({ Expression: 'ANOMALY_DETECTION_BAND(m0, 8)' }),
-      Match.objectLike({ MetricStat: Match.objectLike({ Period: 300, Stat: 'Average', Metric: Match.objectLike({ MetricName: 'Invocations' }) }) }),
+      Match.objectLike({ MetricStat: Match.objectLike({ Period: 300, Stat: 'Sum', Metric: Match.objectLike({ MetricName: 'Invocations' }) }) }),
     ]),
   }));
 });
@@ -1116,7 +1116,7 @@ test('anomaly alarm configuration can be overwritten via convenience methods', (
     DatapointsToAlarm: 4,
     Metrics: Match.arrayWith([
       Match.objectLike({ Expression: 'ANOMALY_DETECTION_BAND(m0, 5)' }),
-      Match.objectLike({ MetricStat: Match.objectLike({ Stat: 'Average', Metric: Match.objectLike({ MetricName: 'Invocations' }) }) }),
+      Match.objectLike({ MetricStat: Match.objectLike({ Stat: 'Sum', Metric: Match.objectLike({ MetricName: 'Invocations' }) }) }),
     ]),
   }));
 });

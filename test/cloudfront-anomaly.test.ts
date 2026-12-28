@@ -181,7 +181,7 @@ test('origin-latency evaluation-window errors are attached to the constructed al
 
 const requestConfig = { ...bundleConfig, configRequestsAnomalyAlarm: {} };
 
-test('request-volume anomaly uses Average without requiring additional metrics', () => {
+test('request-volume anomaly uses Sum without requiring additional metrics', () => {
   const stack = new Stack(new App(), 'RequestsStack', { env: { account: '123456789012', region: 'us-east-1' } });
   const distribution = new alarms.Distribution(stack, 'Distribution', {
     defaultBehavior: { origin: new origins.HttpOrigin('example.com') },
@@ -206,7 +206,7 @@ test('request-volume anomaly uses Average without requiring additional metrics',
             ],
           },
           Period: 300,
-          Stat: 'Average',
+          Stat: 'Sum',
         },
       }),
     ]),

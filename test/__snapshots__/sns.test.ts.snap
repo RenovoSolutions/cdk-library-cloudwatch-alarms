@@ -55,7 +55,7 @@ exports[`AspectWithTreatMissingData 1`] = `
     },
     "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -99,7 +99,7 @@ exports[`AspectWithTreatMissingData 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },
@@ -434,7 +434,7 @@ exports[`Snapshot 1`] = `
     },
     "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -478,7 +478,7 @@ exports[`Snapshot 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },
@@ -824,7 +824,7 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
             "Ref": "Topic269377B75",
           },
         ],
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -873,7 +873,7 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },
@@ -1259,7 +1259,7 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
     },
     "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfMessagesPublishedAnomalyAlarm2CF6070F": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -1303,7 +1303,7 @@ exports[`SnapshotDefaultActionsInUse 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },
@@ -1632,7 +1632,7 @@ exports[`SnapshotForBucketConstruct 1`] = `
     },
     "TopicSnsRecommendedAlarmsSnsRecommendedAlarmsNumberOfMessagesPublishedAnomalyAlarm2CF6070F": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -1676,7 +1676,7 @@ exports[`SnapshotForBucketConstruct 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },
@@ -1966,7 +1966,7 @@ exports[`SnapshotWithExclusion 1`] = `
     },
     "TopicSnsRecommendedAlarmsFromAspectSnsRecommendedAlarmsFromAspectNumberOfMessagesPublishedAnomalyAlarm60CA6AD9": {
       "Properties": {
-        "AlarmDescription": "Detects deviations in averaged SNS publishing metrics relative to their historical baseline. Review publishers and upstream traffic sources.",
+        "AlarmDescription": "Detects deviations in total SNS published-message counts relative to their historical baseline. Review publishers and upstream traffic sources.",
         "AlarmName": {
           "Fn::Join": [
             "",
@@ -2010,7 +2010,7 @@ exports[`SnapshotWithExclusion 1`] = `
                 "Namespace": "AWS/SNS",
               },
               "Period": 300,
-              "Stat": "Average",
+              "Stat": "Sum",
             },
             "ReturnData": true,
           },

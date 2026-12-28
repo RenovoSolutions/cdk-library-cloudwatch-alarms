@@ -2114,12 +2114,12 @@ This anomaly variant lets the band track historical traffic so the alarm
 fires on actual deviations without picking a number that goes stale. By default
 it flags both unexpected drops and unusual spikes (e.g. abuse or retry storms).
 
-Because anomaly detection requires the `Average` statistic, this alarm tracks the
-average request rate per period, not total request volume.
+`Sum` measures total request volume in each period; the anomaly model learns
+the historical baseline for that same statistic.
 
 Note: on the drop side it detects partial drops below the expected band, not a
 complete outage. API Gateway does not publish `Count` when there are zero requests,
-so a full outage produces missing data (treated as not breaching) rather than a low
+so a full outage produces missing data (handled by `treatMissingData`) rather than a low
 value. To alarm on zero traffic, pair this with a static `Count` alarm or a canary.
 
 #### Initializers <a name="Initializers" id="@renovosolutions/cdk-library-cloudwatch-alarms.ApiGatewayRestApiCountAnomalyAlarm.Initializer"></a>
@@ -4198,8 +4198,8 @@ An anomaly detection alarm on the API Gateway `Latency` metric.
 
 Catches drift in total request latency without requiring a static threshold.
 The static `Latency` alarm uses the AWS-recommended `p90` statistic and a
-fixed threshold; this anomaly variant uses `Average` (required by anomaly
-detection) and a CloudWatch-fitted band. It is intended to coexist with the
+fixed threshold; this anomaly variant uses `Average` to track baseline latency
+with a CloudWatch-fitted band. It is intended to coexist with the
 static alarm, not replace it.
 
 #### Initializers <a name="Initializers" id="@renovosolutions/cdk-library-cloudwatch-alarms.ApiGatewayRestApiLatencyAnomalyAlarm.Initializer"></a>
@@ -6124,7 +6124,7 @@ Uniquely identifies this class.
 
 ### ApplicationLoadBalancerHttpCode4xxCountAlarm <a name="ApplicationLoadBalancerHttpCode4xxCountAlarm" id="@renovosolutions/cdk-library-cloudwatch-alarms.ApplicationLoadBalancerHttpCode4xxCountAlarm"></a>
 
-This anomaly detection alarm is used to detect when the load balancer is generating unusually many 4XX errors.
+This anomaly detection alarm is used to detect when the load balancer is generating unusually many 4XX errors, using `Sum` to measure their total count per period.
 
 A high number of 4XX errors can indicate client-side issues or misconfigured requests.
 
@@ -6643,7 +6643,7 @@ Uniquely identifies this class.
 
 ### ApplicationLoadBalancerHttpCode5xxCountAlarm <a name="ApplicationLoadBalancerHttpCode5xxCountAlarm" id="@renovosolutions/cdk-library-cloudwatch-alarms.ApplicationLoadBalancerHttpCode5xxCountAlarm"></a>
 
-This anomaly detection alarm is used to detect when the load balancer is generating unusually many 5XX errors.
+This anomaly detection alarm is used to detect when the load balancer is generating unusually many 5XX errors, using `Sum` to measure their total count per period.
 
 A high number of 5XX errors can indicate issues with the load balancer itself.
 
@@ -8415,7 +8415,7 @@ Uniquely identifies this class.
 
 ### ApplicationLoadBalancerRequestCountAnomalyAlarm <a name="ApplicationLoadBalancerRequestCountAnomalyAlarm" id="@renovosolutions/cdk-library-cloudwatch-alarms.ApplicationLoadBalancerRequestCountAnomalyAlarm"></a>
 
-Detects deviations in ALB `RequestCount` using `Average` and both anomaly-band limits.
+Detects deviations in ALB `RequestCount` using `Sum` and both anomaly-band limits.
 
 Missing metrics are not zero traffic. Use a canary for independent outage detection,
 and exclude this alarm where traffic has no useful baseline. Three of four five-minute
@@ -20398,8 +20398,8 @@ Detects unusual viewer request volume, including traffic spikes and drops.
 
 Create the alarm in `us-east-1`. Additional metrics are not required.
 Three of four five-minute periods must breach by default, matching the library's
-traffic anomaly alarms. `Average` follows the library's anomaly-counter convention;
-AWS documents `Sum` for the total request count. Missing samples remain missing, so this does not replace
+traffic anomaly alarms. `Sum` measures total viewer requests in each period.
+Missing samples remain missing, so this does not replace
 an independent availability check. AWS provides no fixed anomaly threshold;
 tune the band against the distribution's traffic baseline.
 
@@ -50167,8 +50167,8 @@ and traffic source. This alarm lets the band track historical invocation volume,
 silent traffic loss (a disabled trigger, a broken integration, a removed schedule) as well
 as unexpected spikes, without requiring a static value that goes stale.
 
-Because anomaly detection requires the `Average` statistic, this alarm tracks the average
-invocation rate per period, not total invocation volume.
+`Sum` measures total invocation volume in each period; the anomaly model learns
+the historical baseline for that same statistic.
 
 Note: on the drop side it detects partial drops below the expected band, not a complete
 outage. Lambda does not publish `Invocations` when there are zero invocations, so a full
@@ -78546,9 +78546,9 @@ Uniquely identifies this class.
 
 ### SnsNumberOfMessagesPublishedAnomalyAlarm <a name="SnsNumberOfMessagesPublishedAnomalyAlarm" id="@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarm"></a>
 
-Detects deviations in averaged SNS `NumberOfMessagesPublished` values.
+Detects deviations in total SNS `NumberOfMessagesPublished` counts.
 
-Uses `Average`, following the library's anomaly-counter convention. Three of four
+Uses `Sum` to measure total message or notification volume per period. Three of four
 five-minute periods must breach either band by default, requiring persistent changes.
 AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
 sparse or missing samples are not reliable outage signals. Static alarms remain available.
@@ -79588,9 +79588,9 @@ Uniquely identifies this class.
 
 ### SnsNumberOfNotificationsDeliveredAnomalyAlarm <a name="SnsNumberOfNotificationsDeliveredAnomalyAlarm" id="@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarm"></a>
 
-Detects deviations in averaged SNS `NumberOfNotificationsDelivered` values.
+Detects deviations in total SNS `NumberOfNotificationsDelivered` counts.
 
-Uses `Average`, following the library's anomaly-counter convention. Three of four
+Uses `Sum` to measure total message or notification volume per period. Three of four
 five-minute periods must breach either band by default, requiring persistent changes.
 AWS provides no fixed anomaly threshold. Use only with a meaningful traffic baseline;
 sparse or missing samples are not reliable outage signals. Static alarms remain available.
@@ -101763,7 +101763,7 @@ const cloudFrontDistributionRequestsAnomalyAlarmProps: CloudFrontDistributionReq
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which viewer request samples are averaged. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which viewer requests are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontDistributionRequestsAnomalyAlarmProps.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 
 ---
@@ -101911,7 +101911,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which viewer request samples are averaged.
+The period over which viewer requests are summed.
 
 ---
 
@@ -102789,7 +102789,7 @@ const cloudFrontRequestsAnomalyAlarmConfig: CloudFrontRequestsAnomalyAlarmConfig
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which viewer request samples are averaged. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which viewer requests are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.CloudFrontRequestsAnomalyAlarmConfig.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 
 ---
@@ -102925,7 +102925,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which viewer request samples are averaged.
+The period over which viewer requests are summed.
 
 ---
 
@@ -139820,7 +139820,7 @@ const snsAnomalyAlarmBaseConfig: SnsAnomalyAlarmBaseConfig = { ... }
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which the average is calculated. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which messages or notifications are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsAnomalyAlarmBaseConfig.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 
 ---
@@ -139884,7 +139884,7 @@ public readonly alarmDescription: string;
 ```
 
 - *Type:* string
-- *Default:* Describes deviations in the averaged metric from its historical baseline.
+- *Default:* Describes deviations in total message or notification counts from their historical baseline.
 
 The alarm description.
 
@@ -139958,7 +139958,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which the average is calculated.
+The period over which messages or notifications are summed.
 
 ---
 
@@ -140337,7 +140337,7 @@ const snsNumberOfMessagesPublishedAnomalyAlarmConfig: SnsNumberOfMessagesPublish
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which the average is calculated. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which messages or notifications are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmConfig.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 
 ---
@@ -140401,7 +140401,7 @@ public readonly alarmDescription: string;
 ```
 
 - *Type:* string
-- *Default:* Describes deviations in the averaged metric from its historical baseline.
+- *Default:* Describes deviations in total message or notification counts from their historical baseline.
 
 The alarm description.
 
@@ -140475,7 +140475,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which the average is calculated.
+The period over which messages or notifications are summed.
 
 ---
 
@@ -140517,7 +140517,7 @@ const snsNumberOfMessagesPublishedAnomalyAlarmProps: SnsNumberOfMessagesPublishe
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which the average is calculated. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which messages or notifications are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfMessagesPublishedAnomalyAlarmProps.property.topic">topic</a></code> | <code>aws-cdk-lib.aws_sns.ITopic</code> | The SNS topic to monitor. |
 
@@ -140582,7 +140582,7 @@ public readonly alarmDescription: string;
 ```
 
 - *Type:* string
-- *Default:* Describes deviations in the averaged metric from its historical baseline.
+- *Default:* Describes deviations in total message or notification counts from their historical baseline.
 
 The alarm description.
 
@@ -140656,7 +140656,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which the average is calculated.
+The period over which messages or notifications are summed.
 
 ---
 
@@ -141047,7 +141047,7 @@ const snsNumberOfNotificationsDeliveredAnomalyAlarmConfig: SnsNumberOfNotificati
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which the average is calculated. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which messages or notifications are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmConfig.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 
 ---
@@ -141111,7 +141111,7 @@ public readonly alarmDescription: string;
 ```
 
 - *Type:* string
-- *Default:* Describes deviations in the averaged metric from its historical baseline.
+- *Default:* Describes deviations in total message or notification counts from their historical baseline.
 
 The alarm description.
 
@@ -141185,7 +141185,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which the average is calculated.
+The period over which messages or notifications are summed.
 
 ---
 
@@ -141227,7 +141227,7 @@ const snsNumberOfNotificationsDeliveredAnomalyAlarmProps: SnsNumberOfNotificatio
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.comparisonOperator">comparisonOperator</a></code> | <code>aws-cdk-lib.aws_cloudwatch.ComparisonOperator</code> | The anomaly-band comparison operator. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.datapointsToAlarm">datapointsToAlarm</a></code> | <code>number</code> | The number of breaching periods required. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.evaluationPeriods">evaluationPeriods</a></code> | <code>number</code> | The number of periods evaluated. |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which the average is calculated. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.period">period</a></code> | <code>aws-cdk-lib.Duration</code> | The period over which messages or notifications are summed. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.stdDevs">stdDevs</a></code> | <code>number</code> | The width of the anomaly band in standard deviations, using CDK's default. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.SnsNumberOfNotificationsDeliveredAnomalyAlarmProps.property.topic">topic</a></code> | <code>aws-cdk-lib.aws_sns.ITopic</code> | The SNS topic to monitor. |
 
@@ -141292,7 +141292,7 @@ public readonly alarmDescription: string;
 ```
 
 - *Type:* string
-- *Default:* Describes deviations in the averaged metric from its historical baseline.
+- *Default:* Describes deviations in total message or notification counts from their historical baseline.
 
 The alarm description.
 
@@ -141366,7 +141366,7 @@ public readonly period: Duration;
 - *Type:* aws-cdk-lib.Duration
 - *Default:* Duration.minutes(5)
 
-The period over which the average is calculated.
+The period over which messages or notifications are summed.
 
 ---
 
