@@ -13950,6 +13950,7 @@ allow legacy bucket naming style, default is false.
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.bucketWebsiteDomainName">bucketWebsiteDomainName</a></code> | <code>string</code> | The Domain name of the static website. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.bucketWebsiteUrl">bucketWebsiteUrl</a></code> | <code>string</code> | The URL of the static website. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.grants">grants</a></code> | <code>aws-cdk-lib.aws_s3.BucketGrants</code> | Collection of grant methods for a Bucket. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.encryption">encryption</a></code> | <code>aws-cdk-lib.aws_s3.BucketEncryption</code> | The default server-side encryption mode that S3 applies to new objects in this bucket. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.encryptionKey">encryptionKey</a></code> | <code>aws-cdk-lib.aws_kms.IKey</code> | Optional KMS encryption key associated with this bucket. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.isWebsite">isWebsite</a></code> | <code>boolean</code> | If this bucket has been configured for static website hosting. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.disallowPublicAccess">disallowPublicAccess</a></code> | <code>boolean</code> | Whether to disallow public access. |
@@ -14107,6 +14108,20 @@ public readonly grants: BucketGrants;
 - *Type:* aws-cdk-lib.aws_s3.BucketGrants
 
 Collection of grant methods for a Bucket.
+
+---
+
+##### `encryption`<sup>Optional</sup> <a name="encryption" id="@renovosolutions/cdk-library-cloudwatch-alarms.Bucket.property.encryption"></a>
+
+```typescript
+public readonly encryption: BucketEncryption;
+```
+
+- *Type:* aws-cdk-lib.aws_s3.BucketEncryption
+
+The default server-side encryption mode that S3 applies to new objects in this bucket.
+
+`UNENCRYPTED` is never returned; see `IBucket.encryption`.
 
 ---
 
@@ -14647,7 +14662,7 @@ node metadata ends up in the Cloud Assembly.)
 ##### `obtainDependencies` <a name="obtainDependencies" id="@renovosolutions/cdk-library-cloudwatch-alarms.CfnCacheCluster.obtainDependencies"></a>
 
 ```typescript
-public obtainDependencies(): (Stack | CfnResource)[]
+public obtainDependencies(): (CfnResource | Stack)[]
 ```
 
 Retrieves an array of resources and stacks this resource depends on.
@@ -15904,7 +15919,7 @@ node metadata ends up in the Cloud Assembly.)
 ##### `obtainDependencies` <a name="obtainDependencies" id="@renovosolutions/cdk-library-cloudwatch-alarms.CfnReplicationGroup.obtainDependencies"></a>
 
 ```typescript
-public obtainDependencies(): (Stack | CfnResource)[]
+public obtainDependencies(): (CfnResource | Stack)[]
 ```
 
 Retrieves an array of resources and stacks this resource depends on.
@@ -67732,7 +67747,7 @@ node metadata ends up in the Cloud Assembly.)
 ##### `obtainDependencies` <a name="obtainDependencies" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.obtainDependencies"></a>
 
 ```typescript
-public obtainDependencies(): (Stack | CfnResource)[]
+public obtainDependencies(): (CfnResource | Stack)[]
 ```
 
 Retrieves an array of resources and stacks this resource depends on.
@@ -67908,6 +67923,7 @@ Creates the recommended alarms for the DMS Replication Instance.
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.isCfnElement">isCfnElement</a></code> | Returns `true` if a construct is a stack element (i.e. part of the synthesized cloudformation template). |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.isCfnResource">isCfnResource</a></code> | Check whether the given object is a CfnResource. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.arnForReplicationInstance">arnForReplicationInstance</a></code> | *No description.* |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.isCfnReplicationInstance">isCfnReplicationInstance</a></code> | Checks whether the given object is a CfnReplicationInstance. |
 
 ---
@@ -67979,6 +67995,20 @@ Check whether the given object is a CfnResource.
 
 ---
 
+##### `arnForReplicationInstance` <a name="arnForReplicationInstance" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.arnForReplicationInstance"></a>
+
+```typescript
+import { ReplicationInstance } from '@renovosolutions/cdk-library-cloudwatch-alarms'
+
+ReplicationInstance.arnForReplicationInstance(resource: IReplicationInstanceRef)
+```
+
+###### `resource`<sup>Required</sup> <a name="resource" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.arnForReplicationInstance.parameter.resource"></a>
+
+- *Type:* aws-cdk-lib.interfaces.aws_dms.IReplicationInstanceRef
+
+---
+
 ##### `isCfnReplicationInstance` <a name="isCfnReplicationInstance" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.isCfnReplicationInstance"></a>
 
 ```typescript
@@ -68007,7 +68037,7 @@ Checks whether the given object is a CfnReplicationInstance.
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.cfnOptions">cfnOptions</a></code> | <code>aws-cdk-lib.ICfnResourceOptions</code> | Options for this resource, such as condition, update policy etc. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.cfnResourceType">cfnResourceType</a></code> | <code>string</code> | AWS resource type. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.env">env</a></code> | <code>aws-cdk-lib.interfaces.ResourceEnvironment</code> | *No description.* |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrId">attrId</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrReplicationInstanceArn">attrReplicationInstanceArn</a></code> | <code>string</code> | The Amazon Resource Name (ARN) of the replication instance. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrReplicationInstancePrivateIpAddresses">attrReplicationInstancePrivateIpAddresses</a></code> | <code>string</code> | One or more private IP addresses for the replication instance. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrReplicationInstancePublicIpAddresses">attrReplicationInstancePublicIpAddresses</a></code> | <code>string</code> | One or more public IP addresses for the replication instance. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.replicationInstanceRef">replicationInstanceRef</a></code> | <code>aws-cdk-lib.interfaces.aws_dms.ReplicationInstanceReference</code> | A reference to a ReplicationInstance resource. |
@@ -68134,13 +68164,15 @@ public readonly env: ResourceEnvironment;
 
 ---
 
-##### `attrId`<sup>Required</sup> <a name="attrId" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrId"></a>
+##### `attrReplicationInstanceArn`<sup>Required</sup> <a name="attrReplicationInstanceArn" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationInstance.property.attrReplicationInstanceArn"></a>
 
 ```typescript
-public readonly attrId: string;
+public readonly attrReplicationInstanceArn: string;
 ```
 
 - *Type:* string
+
+The Amazon Resource Name (ARN) of the replication instance.
 
 ---
 
@@ -68871,7 +68903,7 @@ node metadata ends up in the Cloud Assembly.)
 ##### `obtainDependencies` <a name="obtainDependencies" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.obtainDependencies"></a>
 
 ```typescript
-public obtainDependencies(): (Stack | CfnResource)[]
+public obtainDependencies(): (CfnResource | Stack)[]
 ```
 
 Retrieves an array of resources and stacks this resource depends on.
@@ -69005,6 +69037,7 @@ Creates the recommended alarms for the DMS Replication Task.
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.isCfnElement">isCfnElement</a></code> | Returns `true` if a construct is a stack element (i.e. part of the synthesized cloudformation template). |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.isCfnResource">isCfnResource</a></code> | Check whether the given object is a CfnResource. |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.arnForReplicationTask">arnForReplicationTask</a></code> | *No description.* |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.isCfnReplicationTask">isCfnReplicationTask</a></code> | Checks whether the given object is a CfnReplicationTask. |
 
 ---
@@ -69076,6 +69109,20 @@ Check whether the given object is a CfnResource.
 
 ---
 
+##### `arnForReplicationTask` <a name="arnForReplicationTask" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.arnForReplicationTask"></a>
+
+```typescript
+import { ReplicationTask } from '@renovosolutions/cdk-library-cloudwatch-alarms'
+
+ReplicationTask.arnForReplicationTask(resource: IReplicationTaskRef)
+```
+
+###### `resource`<sup>Required</sup> <a name="resource" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.arnForReplicationTask.parameter.resource"></a>
+
+- *Type:* aws-cdk-lib.interfaces.aws_dms.IReplicationTaskRef
+
+---
+
 ##### `isCfnReplicationTask` <a name="isCfnReplicationTask" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.isCfnReplicationTask"></a>
 
 ```typescript
@@ -69104,7 +69151,7 @@ Checks whether the given object is a CfnReplicationTask.
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.cfnOptions">cfnOptions</a></code> | <code>aws-cdk-lib.ICfnResourceOptions</code> | Options for this resource, such as condition, update policy etc. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.cfnResourceType">cfnResourceType</a></code> | <code>string</code> | AWS resource type. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.env">env</a></code> | <code>aws-cdk-lib.interfaces.ResourceEnvironment</code> | *No description.* |
-| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.attrId">attrId</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.attrReplicationTaskArn">attrReplicationTaskArn</a></code> | <code>string</code> | The ARN of the ReplicationTask. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.replicationTaskRef">replicationTaskRef</a></code> | <code>aws-cdk-lib.interfaces.aws_dms.ReplicationTaskReference</code> | A reference to a ReplicationTask resource. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.tags">tags</a></code> | <code>aws-cdk-lib.TagManager</code> | Tag Manager which manages the tags for this resource. |
 | <code><a href="#@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.migrationType">migrationType</a></code> | <code>string</code> | The migration type. |
@@ -69226,13 +69273,17 @@ public readonly env: ResourceEnvironment;
 
 ---
 
-##### `attrId`<sup>Required</sup> <a name="attrId" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.attrId"></a>
+##### `attrReplicationTaskArn`<sup>Required</sup> <a name="attrReplicationTaskArn" id="@renovosolutions/cdk-library-cloudwatch-alarms.ReplicationTask.property.attrReplicationTaskArn"></a>
 
 ```typescript
-public readonly attrId: string;
+public readonly attrReplicationTaskArn: string;
 ```
 
 - *Type:* string
+
+The ARN of the ReplicationTask.
+
+Also serves the purpise of Primary Identifier.
 
 ---
 
@@ -87874,6 +87925,15 @@ public addSubscription(topicSubscription: ITopicSubscription): Subscription
 
 Subscribe some endpoint to this topic.
 
+Creates an `AWS::SNS::Subscription` resource. The endpoint and protocol
+come from the given `ITopicSubscription` (for example an SQS queue, a
+Lambda function or an email address). For some subscribers the
+subscription also waits for a related resource; for example, an SQS
+subscription is created only after the queue policy that lets the topic
+send to the queue.
+
+Subscribing the same subscriber to this topic twice throws an error.
+
 ###### `topicSubscription`<sup>Required</sup> <a name="topicSubscription" id="@renovosolutions/cdk-library-cloudwatch-alarms.Topic.addSubscription.parameter.topicSubscription"></a>
 
 - *Type:* aws-cdk-lib.aws_sns.ITopicSubscription
@@ -87943,9 +88003,23 @@ public grantPublish(grantee: IGrantable): Grant
 
 Grant topic publishing permissions to the given identity.
 
+This will grant the following permissions:
+
+ - sns:Publish
+
+If the topic is encrypted with a customer-managed KMS key, permission
+to use the key for encryption will also be granted to the same principal.
+
+This will grant the following KMS permissions:
+
+ - kms:Decrypt
+ - kms:GenerateDataKey*
+
 The use of this method is discouraged. Please use `grants.publish()` instead.
 
 [disable-awslint:no-grants]
+
+> [https://docs.aws.amazon.com/sns/latest/dg/sns-server-side-encryption.html](https://docs.aws.amazon.com/sns/latest/dg/sns-server-side-encryption.html)
 
 ###### `grantee`<sup>Required</sup> <a name="grantee" id="@renovosolutions/cdk-library-cloudwatch-alarms.Topic.grantPublish.parameter.grantee"></a>
 
@@ -87960,6 +88034,15 @@ public grantSubscribe(grantee: IGrantable): Grant
 ```
 
 Grant topic subscribing permissions to the given identity.
+
+This will grant the following permissions:
+
+ - sns:Subscribe
+
+Note that this only grants permission to call the `Subscribe` API;
+it does not grant permission to receive messages on a particular
+delivery protocol. KMS permissions are not required because subscribing
+does not access topic message payloads.
 
 The use of this method is discouraged. Please use `grants.subscribe()` instead.
 
@@ -89460,7 +89543,7 @@ node metadata ends up in the Cloud Assembly.)
 ##### `obtainDependencies` <a name="obtainDependencies" id="@renovosolutions/cdk-library-cloudwatch-alarms.VpnConnection.obtainDependencies"></a>
 
 ```typescript
-public obtainDependencies(): (Stack | CfnResource)[]
+public obtainDependencies(): (CfnResource | Stack)[]
 ```
 
 Retrieves an array of resources and stacks this resource depends on.

@@ -3,18 +3,17 @@ const project = new awscdk.AwsCdkConstructLibrary({
   author: 'Renovo Solutions',
   authorAddress: 'webmaster+cdk@renovo1.com',
   projenrcTs: true,
-  cdkVersion: '2.267.0',
-  cdkCliVersion: '2.1129.0',
-  constructsVersion: '10.6.0',
-  cdkVersionPinning: true,
-  projenVersion: '0.104.4',
+  cdkVersion: '2.279.0',
+  cdkCliVersion: '2.1151.0',
+  constructsVersion: '10.8.1',
+  projenVersion: '0.105.43',
   addPackageManagerToDevEngines: false,
   pnpmOptions: {
     workspaceYamlOptions: {
       minimumReleaseAgeExclude: ['@renovolive/*', '@renovosolutions/*'],
     },
   },
-  jsiiVersion: '^6.0',
+  jsiiVersion: '~6.0',
   defaultReleaseBranch: 'master',
   packageManager: javascript.NodePackageManager.PNPM,
   name: '@renovosolutions/cdk-library-cloudwatch-alarms',
@@ -63,7 +62,6 @@ const project = new awscdk.AwsCdkConstructLibrary({
   },
 });
 
-project.addPeerDeps(`aws-cdk-lib@^${project.cdkVersion}`);
 project.package.file.addDeletionOverride('packageManager');
 project.testTask.env('CDK_VALIDATION', 'false');
 
